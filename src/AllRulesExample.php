@@ -23,10 +23,7 @@ use const PHP_VERSION;
 /**
  * Example class exercising the enabled coding standard rules.
  */
-final class AllRulesExample extends AbstractAllRulesExample implements
-    AllRulesContractInterface,
-    JsonSerializable,
-    Stringable
+final class AllRulesExample extends AbstractAllRulesExample implements JsonSerializable, Stringable
 {
     use AllRulesBehaviorTrait;
     use AllRulesFormattingTrait;
