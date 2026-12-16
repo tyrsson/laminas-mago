@@ -39,7 +39,7 @@ jobs:
       - name: Read Mago version from mago.toml
         id: version
         run: |
-          version="$(sed -n 's/^version = "\(.*\)"/\1/p' mago.toml)"
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' mago.toml | tr -d '\r')"
           if [ -z "${version}" ]; then
             echo "No version pin found in mago.toml" >&2
             exit 1
