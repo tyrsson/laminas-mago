@@ -276,6 +276,7 @@ check-throws = true
 check-dead-catch = true
 check-name-casing = true
 analyze-dead-code = true
+check-missing-type-hints = true
 
 [guard]
 minimum-fail-level = "Help"

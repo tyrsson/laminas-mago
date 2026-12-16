@@ -148,7 +148,7 @@ Status values:
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
 | `Squiz.Commenting.FunctionComment` (most messages excluded) | No dedicated replacement | Gap. `valid-docblock` is disabled because it checks syntax, not the Laminas FunctionComment rules. |
 | `SlevomatCodingStandard.Classes.PropertyDeclaration` | Formatter property spacing and modifier normalization | Approximate. |
-| `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Formatter spacing only | Gap for useless `@var` annotation detection. |
+| `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`; formatter spacing only | Partial. Missing type hints are covered by the analyzer. Gap remains for useless `@var` annotation detection. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing` | Formatter | Exact. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHint` (native type and traversable messages excluded) | Formatter spacing only | Gap for useless `@param` annotation detection. |
 | `SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing` | Formatter | Exact. |
