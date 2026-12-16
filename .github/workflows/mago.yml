@@ -1,0 +1,60 @@
+# Runs the Mago toolchain against the fixture files so pull requests that
+# introduce a rule violation show whether CI catches it.
+name: Mago
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mago-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mago:
+    name: mago ${{ matrix.command }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - command: format
+            args: --no-version-check format --check
+          - command: lint
+            args: --no-version-check lint --reporting-format=medium
+          - command: analyze
+            args: --no-version-check analyze --reporting-format=medium
+          - command: guard
+            args: --no-version-check guard --reporting-format=medium
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Read Mago version from mago.toml
+        id: version
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' mago.toml)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Mago
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          asset="mago-${VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "${VERSION}" --repo carthage-software/mago --pattern "${asset}"
+          gh attestation verify "${asset}" --repo carthage-software/mago --signer-workflow carthage-software/mago/.github/workflows/cd.yml
+          tar -xzf "${asset}"
+          echo "${PWD}/mago-${VERSION}-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
+
+      - name: Verify Mago version
+        run: mago --version
+
+      - name: Run Mago
+        run: mago ${{ matrix.args }}
