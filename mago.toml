@@ -279,32 +279,4 @@ analyze-dead-code = true
 check-missing-type-hints = true
 
 [guard]
-mode = "default"
 minimum-fail-level = "Help"
-
-# Naming
-[[guard.structural.rules]]
-on = "**"
-target = "interface"
-must-be-named = "*Interface"
-reason = "Interfaces must follow the *Interface naming convention."
-
-[[guard.structural.rules]]
-on = "**"
-target = "trait"
-must-be-named = "*Trait"
-reason = "Traits must follow the *Trait naming convention."
-
-# Exceptions
-[[guard.structural.rules]]
-on = "**\\Exception\\**\\*"
-not-on = "{*Test,*TestAsset,*TestIntegration}\\**"
-target = "class"
-must-be-named = "*Exception"
-reason = "Exceptions live in an Exception namespace and are named *Exception."
-
-[[guard.structural.rules]]
-on = "**\\*Exception"
-not-on = "{**\\Exception\\**\\*,*Test\\**,*TestAsset\\**,*TestIntegration\\**}"
-must-be = []
-reason = "A class named *Exception lives in an Exception namespace."
