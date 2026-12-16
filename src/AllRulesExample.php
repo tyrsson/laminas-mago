@@ -38,7 +38,7 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
 
     public int $counter = 0;
 
-    public $legacyValue;
+    public mixed $legacyValue;
 
     protected string $protectedValue = 'protected';
 
@@ -241,6 +241,16 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
         $this->legacyValue = $value;
     }
 
+    /**
+     * @return array{
+     *     name: string,
+     *     label: string,
+     *     map: array{first: int, second: int},
+     *     summary: string,
+     *     document: string,
+     *     final: string,
+     * }
+     */
     #[Override]
     public function jsonSerialize(): array
     {
