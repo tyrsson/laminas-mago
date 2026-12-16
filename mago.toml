@@ -296,20 +296,6 @@ must-be-named = "*Trait"
 reason = "Traits must follow the *Trait naming convention."
 
 # Exceptions
-# An exception class is named `*Exception` and lives in an `Exception` namespace segment. The two rules
-# are a closed pair, so the two statements are equivalent: everything in `Exception\\` carries the suffix,
-# and no suffixed class exists anywhere else. `on` matches the fully qualified symbol name, so the second
-# rule's `not-on` is what keeps the `Exception\\` classes themselves from tripping it.
-#
-# `must-extend` is not used: it is a constraint applied to every matched symbol rather than a selector,
-# and it inspects the direct parent only, so `must-extend = "Exception"` fails a class extending
-# `RuntimeException`. The consequence is that a class extending an exception under some other name
-# outside `Exception\\` is not detectable here; that case is caught at review.
-#
-# Test roots are exempt from both halves, because a PHPUnit test class must be named `*Test` and cannot
-# carry `*Exception` for the sake of a naming rule. The exemption is merged into `not-on` by brace
-# alternation rather than replacing an existing exclusion. The second rule needs the test shapes written
-# in full, since its `not-on` already holds a wildcard pattern and the two cannot share one segment tail.
 [[guard.structural.rules]]
 on = "**\\Exception\\**\\*"
 not-on = "{*Test,*TestAsset,*TestIntegration}\\**"
