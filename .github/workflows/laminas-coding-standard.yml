@@ -1,0 +1,69 @@
+# Runs LaminasCodingStandard against the Mago-formatted fixture files so the
+# PHPCS diff report shows what the Laminas standard would change on top of the
+# Mago run.
+name: Laminas Coding Standard
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laminas-coding-standard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpcs:
+    name: LaminasCodingStandard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Laminas Coding Standard
+        env:
+          TOOLS_DIR: ${{ runner.temp }}/laminas-coding-standard
+          LAMINAS_CS_VERSION: 3.1.0
+        run: |
+          mkdir -p "${TOOLS_DIR}"
+          cat > "${TOOLS_DIR}/composer.json" <<JSON
+          {
+            "require-dev": {
+              "laminas/laminas-coding-standard": "${LAMINAS_CS_VERSION}"
+            },
+            "config": {
+              "allow-plugins": {
+                "dealerdirect/phpcodesniffer-composer-installer": true
+              }
+            }
+          }
+          JSON
+          composer install --working-dir="${TOOLS_DIR}" --no-interaction --no-progress
+          echo "PHPCS=${TOOLS_DIR}/vendor/bin/phpcs" >> "$GITHUB_ENV"
+
+      - name: Run LaminasCodingStandard
+        run: |
+          status=0
+          "${PHPCS}" --standard=LaminasCodingStandard --report=full -s --no-colors src || status=$?
+          diff_output="$("${PHPCS}" --standard=LaminasCodingStandard --report=diff --no-colors src || true)"
+          if [ -n "${diff_output}" ]; then
+            printf '%s\n' "${diff_output}"
+            {
+              echo '```diff'
+              printf '%s\n' "${diff_output}"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "${status}"
