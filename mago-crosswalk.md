@@ -112,9 +112,9 @@ Status values:
 | `Squiz.Classes.ClassFileName` | `file-name` and `single-class-per-file` | Exact for class filename matching. |
 | `Generic.NamingConventions.ConstructorName` | `no-legacy-constructor` | Exact. |
 | `WebimpressCodingStandard.NamingConventions.AbstractClass` | `class-name = { psr = true }` | Exact. Verified abstract class prefix enforcement. |
-| `WebimpressCodingStandard.NamingConventions.Exception` | Guard structural rules for `Exception\` namespaces and `*Exception` class names | Partial. Guard requires classes in an `Exception\` namespace to end with `Exception`, and classes ending with `Exception` to live in an `Exception\` namespace. Throwable subclasses outside an `Exception\` namespace with other names are not detected, and `class-name` does not inspect Throwable subclasses. |
-| `WebimpressCodingStandard.NamingConventions.Interface` | `interface-name = { psr = true }`; guard structural `must-be-named = "*Interface"` | Exact. Verified `*Interface` suffix and case. |
-| `WebimpressCodingStandard.NamingConventions.Trait` | `trait-name = { psr = true }`; guard structural `must-be-named = "*Trait"` | Exact. Verified `*Trait` suffix and case. |
+| `WebimpressCodingStandard.NamingConventions.Exception` | None | Gap. `class-name` does not check Throwable subclasses for the `Exception` suffix. |
+| `WebimpressCodingStandard.NamingConventions.Interface` | `interface-name = { psr = true }` | Exact. Verified `*Interface` suffix and case. |
+| `WebimpressCodingStandard.NamingConventions.Trait` | `trait-name = { psr = true }` | Exact. Verified `*Trait` suffix and case. |
 | `WebimpressCodingStandard.PHP.CorrectClassNameCase` | Analyzer `check-name-casing = true` | Exact. Emits `incorrect-class-like-casing`. |
 | `Squiz.Classes.SelfMemberReference` | Formatter lowercases and joins `SELF ::` to `self::` | Approximate. Verified on fixture. |
 | `SlevomatCodingStandard.Classes.ModernClassNameReference` | `no-literal-namespace-string` covers string class names only | Partial. `__CLASS__`, `get_class()` and related calls are not covered. |
@@ -171,9 +171,7 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
 - `variable-name` flags reserved superglobals such as `$_SERVER`; the Webimpress sniff exempts them.
 - `no-redundant-use` flags imports from the current namespace; Slevomat `UnusedUses` does not.
 - `class-name` with `psr = true` enforces the `Abstract` prefix and class case, but does not enforce the
-  `Exception` suffix on Throwable subclasses. Guard rules enforce the `Exception\` namespace and
-  `*Exception` suffix pairing, but a Throwable subclass outside an `Exception\` namespace with another
-  name is not detected.
+  `Exception` suffix on Throwable subclasses.
 - `no-global` also flags `$GLOBALS`, while the PHPCS rule checks the `global` keyword.
 - `no-fully-qualified-global-class-like` covers fully qualified class-like references in attributes,
   extends, implements, type hints (including catch types), trait use, instantiation, static calls,
@@ -191,9 +189,9 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   `find-unused-definitions` and `memoize-properties` analyzer defaults were disabled to avoid unrelated
   analyzer opinions; the Laminas 4 guide adds an unused-private-members rule that needs to be verified
   against `find-unused-definitions` before re-enabling.
-- The shared interface, trait and exception naming guard rules from webware-tools were retained. The
-  Webware perimeter and architecture guard rules were not copied because they encode Webware ecosystem
-  boundaries rather than the Laminas coding standard.
+- The Webware guard rule set was not copied. It encodes Webware ecosystem architecture rules, not the
+  Laminas coding standard. Laminas naming rules that guard could not express conditionally are handled
+  by the linter naming and analyzer options above.
 
 ## Differences from the webware-tools starting config
 
@@ -214,5 +212,5 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
 - Set `end-of-line = "lf"` and kept `space-after-logical-not-unary-prefix-operator = true`,
   `align-assignment-like = true`, `array-table-style-alignment = true` and `trailing-comma = true` to
   match the Laminas additions and PER-CS 3 rules.
-- Kept the shared interface, trait and exception naming guard rules. Replaced the Webware perimeter
-  rules and analyzer doctrine with the targeted analyzer checks listed in the crosswalk above.
+- Replaced the Webware guard and analyzer doctrine with the targeted analyzer checks listed in the
+  crosswalk above.
