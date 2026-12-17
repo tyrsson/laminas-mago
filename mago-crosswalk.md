@@ -31,7 +31,7 @@ Status values:
 | New class member access without parentheses around `new`, `exit()`/`die()` parentheses, no empty attribute `()`, `fn()` and `function ()` spacing | `parentheses-around-new-in-member-access = false`, `parentheses-in-new-expression = true`, `parentheses-in-exit-and-die = true`, `parentheses-in-attribute = false`, `space-before-arrow-function-parameter-list-parenthesis = false`, `space-before-closure-parameter-list-parenthesis = true` | Exact for tested examples. |
 | `?T` nullable shorthand, union/intersection type operator spacing and multiline compound type splitting | `null-type-hint = "question"` and formatter type printing | Partial. `?T` and operator spacing are covered. Long compound union and intersection types are not split at `|` or `&` when over 120 columns, tracked as GAP-26. |
 | `<?php` tag must always be lower case | `invalid-open-tag`, `lowercase-keyword`, parser semantics | Approximate; lowercase tag syntax is accepted by Mago, uppercase variants need dedicated fixture confirmation. |
-| `elseif` should be used instead of `else if` (PER-CS 3 section 5.1) | None | Gap, tracked as GAP-04. |
+| `elseif` should be used instead of `else if` (PER-CS 3 section 5.1) | Extension rule `laminas/elseif-keyword` | Covered by the repository extension with an autofix. |
 | Property/constant visibility, no `var`, one property or constant per statement, modifier order including `readonly` and set-visibility | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`, `laminas/single-constant-declaration`; `property-name`, `constant-name`, formatter | Covered by the repository extension for visibility, `var`, and one-per-statement declarations. Formatter handles spacing and modifier order. |
 | LF line endings, final newline, line width 120, trailing whitespace | `end-of-line = "lf"`, `print-width = 120`, formatter cleanup | Exact for normal code. `print-width` wraps where Mago can; it does not report unbreakable long lines. |
 | No closing tag in pure PHP files | `remove-trailing-close-tag = true`, `no-closing-tag` | Exact. |
@@ -56,7 +56,7 @@ Status values:
 | Return type and nullable type spacing | Formatter return type and `null-type-hint = "question"` options | Exact for tested cases. |
 | Modifier order (`abstract`/`final`, visibility, `static`) | Formatter | Approximate. Tested `static public` normalized to `public static`. |
 | Method and function call spacing | Formatter | Exact for tested cases. |
-| Control structure braces, spacing, lowercase keywords, `elseif` | `block-statement`, `lowercase-keyword`, formatter | Partial. `else if` is neither rewritten nor reported; PHPCS reports it as a warning. |
+| Control structure braces, spacing, lowercase keywords, `elseif` | `block-statement`, `lowercase-keyword`, formatter; extension rule `laminas/elseif-keyword` | Covered for `else if` by the repository extension. Built-in Mago does not report or rewrite `else if`. |
 | Multiline control conditions and boolean operator placement | `line-before-binary-operator = true`, preserve options | Approximate. Mago places boolean operators at the start of continuation lines. |
 | Switch and case indentation, terminating keyword indentation | Formatter | Exact for indentation. PER-CS 3.1 termination, fall-through comment and no-braces case-body rules are not checked (GAP-18). |
 | Operator, ternary, cast and not spacing; operator placement at line start | Formatter options including `line-before-binary-operator = true`, `space-after-cast-unary-prefix-operators = true`, `space-after-logical-not-unary-prefix-operator = true` | Approximate. Cast internal whitespace such as `( int )` is preserved by Mago 1.66.2 (GAP-09). |
@@ -96,7 +96,7 @@ Status values:
 | `WebimpressCodingStandard.Arrays.TrailingArrayComma` | Formatter `trailing-comma = true` | Approximate. Adds trailing commas in multiline arrays and removes them in single-line arrays. Also adds trailing commas in other multiline structures. |
 | `WebimpressCodingStandard.Arrays.Format` | Formatter | Approximate. Bracket spacing, one element per line, closing bracket line and empty array normalization are covered. |
 | `WebimpressCodingStandard.Arrays.DoubleArrow` (`maxPadding = 50`) | Formatter `array-table-style-alignment = true` | Approximate. Alignment groups and the 50 character padding cap are not configurable in Mago. |
-| `SlevomatCodingStandard.PHP.ShortList` | None | Gap. |
+| `SlevomatCodingStandard.PHP.ShortList` | Extension rule `laminas/short-list-syntax` | Covered by the repository extension with an autofix. |
 | `WebimpressCodingStandard.WhiteSpace.Namespace` | Formatter | Exact. |
 | `WebimpressCodingStandard.WhiteSpace.NamespaceSeparator` | Formatter | Exact. |
 | `SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses` | Formatter `sort-uses = "alphanumeric-ascending"` | Approximate. PHPCS uses natural case-insensitive sorting; Mago uses alphanumeric ascending. |
@@ -130,7 +130,7 @@ Status values:
 | `WebimpressCodingStandard.Formatting.Reference` | Formatter `space-after-reference-unary-prefix-operator = false` | Approximate. Spacing is covered; removing a redundant reference before `new` is not checked. |
 | `SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue` | `explicit-nullable-param` | Exact. Verified `int $x = null` is reported. |
 | `Generic.CodeAnalysis.UnnecessaryFinalModifier` | `no-redundant-final` | Exact. |
-| `WebimpressCodingStandard.ControlStructures.BreakAndContinue` | Formatter normalizes `break 2;` spacing | Partial. Redundant explicit `break 1;` is not removed. |
+| `WebimpressCodingStandard.ControlStructures.BreakAndContinue` | Extension rule `laminas/no-redundant-break-continue-argument`; formatter normalizes `break 2;` spacing | Covered by the repository extension for redundant `break 1;` and `continue 1;` with an autofix. |
 | `Generic.CodeAnalysis.EmptyStatement` (catch excluded) | `no-empty-loop` for loops | Partial. Empty `if` statements are not reported. Empty catch is correctly allowed because `no-empty-catch-clause` is disabled. |
 | `WebimpressCodingStandard.ControlStructures.ContinueInSwitch` | `switch-continue-to-break` | Exact. |
 | `SlevomatCodingStandard.Exceptions.DeadCatch` | Analyzer `check-dead-catch = true` with `check-throws = true` | Approximate. `check-throws` is required for the detection to run and also enforces documented throws (extra to PHPCS). Mago also flags subclass ordering such as `catch (Exception)` before `catch (RuntimeException)`. |
@@ -142,7 +142,7 @@ Status values:
 | `Squiz.Operators.ValidLogicalOperators` | None | Gap. `and` and `or` are not flagged. |
 | `Generic.Formatting.SpaceAfterCast` | Formatter `space-after-cast-unary-prefix-operators = true` | Exact for `(int)$x`. |
 | `Generic.Formatting.SpaceAfterNot` | Formatter `space-after-logical-not-unary-prefix-operator = true` | Exact. |
-| `Squiz.WhiteSpace.CastSpacing` (PSR baseline) | None | Gap. Internal cast whitespace `( int )` is preserved by Mago 1.66.2. |
+| `Squiz.WhiteSpace.CastSpacing` (PSR baseline) | Extension rule `laminas/no-whitespace-in-cast` | Covered by the repository extension with an autofix. Built-in Mago 1.66.2 preserves `( int )`. |
 | `SlevomatCodingStandard.Functions.UnusedInheritedVariablePassedToClosure` | `no-unused-closure-capture` | Exact. |
 | `PEAR.Commenting.InlineComment` | `no-hash-comment`; formatter converts `#` to `//` | Approximate. Hash comments are reported and normalized. |
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
@@ -180,8 +180,9 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   `else if`, convert `list()`, remove `break 1`, lowercase native function calls, remove useless
   aliases, sort trait use statements, remove empty anonymous class `()`, or split long compound
   union and intersection types across lines. Repository extension rules cover stripping a leading
-  backslash from `use` statements, member visibility, the `var` keyword, and multi-property or
-  multi-constant declarations.
+  backslash from `use` statements, member visibility, the `var` keyword, multi-property or
+  multi-constant declarations, the `elseif` keyword, short list syntax, redundant `break 1` or
+  `continue 1` arguments, and cast internal whitespace.
 - Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
   enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
 - Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
