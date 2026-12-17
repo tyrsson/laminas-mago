@@ -1,0 +1,12 @@
+version = "1.66.2"
+php-version = "8.3.0"
+
+[source]
+paths = ["src"]
+
+[linter]
+minimum-fail-level = "Help"
+
+[extension-hosts.laminas]
+command = ["php", "worker.php"]
+workers = 1

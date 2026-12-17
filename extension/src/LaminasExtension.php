@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension;
 
+use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
+use Laminas\MagoExtension\Linter\Rules\NoVarPropertyRule;
+use Laminas\MagoExtension\Linter\Rules\SingleConstantDeclarationRule;
+use Laminas\MagoExtension\Linter\Rules\SinglePropertyDeclarationRule;
 use Mago\Sdk\Extension;
 
 final class LaminasExtension
@@ -19,6 +23,10 @@ final class LaminasExtension
             version: '0.1.0',
             linterRules: [
                 new NoLeadingBackslashInImportRule(),
+                new MemberVisibilityRule(),
+                new NoVarPropertyRule(),
+                new SinglePropertyDeclarationRule(),
+                new SingleConstantDeclarationRule(),
             ],
         );
     }
