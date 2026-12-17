@@ -55,8 +55,9 @@ final class ExceptionSuffixHook implements ClassLikeAnalysisHook
         $context->report(
             Level::Error,
             'exception-suffix',
-            Issue::new('Exception class name must have Exception suffix.', $nameNode->span)
-                ->withHelp('Rename the class so its name ends with Exception.'),
+            Issue::new('Exception class name must have Exception suffix.', $nameNode->span)->withHelp(
+                'Rename the class so its name ends with Exception.',
+            ),
         );
     }
 }
