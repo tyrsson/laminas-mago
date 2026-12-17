@@ -12,8 +12,11 @@ use Vendor\Package\Foo as Foo;
 use function strlen as strlen;
 // @mago-expect lint:laminas/no-useless-alias
 use const PHP_VERSION as PHP_VERSION;
-// @mago-expect lint:laminas/no-useless-alias
-use Vendor\Group\{Alpha as Alpha, Beta as BetaAlias};
 
 use DateTimeImmutable as Immutable;
 use Vendor\Package\Bar as BarAlias;
+use Vendor\Package\Baz as baz;
+use Vendor\Group\{Alpha as Alpha, Beta as BetaAlias};
+// @mago-expect lint:laminas/no-useless-alias
+use Vendor\Multi\One as One, Vendor\Multi\Two as Two;
+use Vendor\Alpha as AlphaAlias, Vendor\Beta as Beta;
