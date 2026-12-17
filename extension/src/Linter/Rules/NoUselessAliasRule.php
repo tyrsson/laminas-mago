@@ -9,9 +9,12 @@ use Mago\Sdk\Linter\Rule;
 use Mago\Sdk\Linter\RuleDefinition;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
+use Mago\Sdk\Reporting\TextEdit;
+use Mago\Sdk\Span;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 
-use function strcasecmp;
+use function ltrim;
 use function strrpos;
 use function substr;
 
@@ -25,16 +28,68 @@ final class NoUselessAliasRule implements Rule
             description: 'Disallows import aliases that are identical to the imported name.',
             defaultLevel: Level::Error,
             defaultEnabled: true,
-            targets: [NodeKind::UseItem],
+            targets: [NodeKind::Use],
         );
     }
 
     public function lint(LintContext $context): void
     {
+        $useKeyword = null;
+        $useItems   = null;
+        $terminator = null;
+
+        foreach ($context->getChildren() as $child) {
+            if ($child->kind === NodeKind::Keyword && $useKeyword === null) {
+                $useKeyword = $child;
+            }
+
+            if ($child->kind === NodeKind::UseItems) {
+                $useItems = $child;
+            }
+
+            if ($child->kind === NodeKind::Terminator) {
+                $terminator = $child;
+            }
+        }
+
+        if (! $useKeyword instanceof Node || ! $useItems instanceof Node) {
+            return;
+        }
+
+        $sequence = null;
+
+        foreach ($context->file->getChildren($useItems) as $child) {
+            if ($child->kind === NodeKind::UseItemSequence || $child->kind === NodeKind::TypedUseItemSequence) {
+                $sequence = $child;
+                break;
+            }
+        }
+
+        if (! $sequence instanceof Node) {
+            return;
+        }
+
+        $firstItem = null;
+        $itemCount = 0;
+
+        foreach ($context->file->getChildren($sequence) as $child) {
+            if ($child->kind === NodeKind::UseItem) {
+                $itemCount++;
+
+                if ($firstItem === null) {
+                    $firstItem = $child;
+                }
+            }
+        }
+
+        if (! $firstItem instanceof Node) {
+            return;
+        }
+
         $identifier = null;
         $alias      = null;
 
-        foreach ($context->getChildren() as $child) {
+        foreach ($context->file->getChildren($firstItem) as $child) {
             if ($child->kind === NodeKind::Identifier) {
                 $identifier = $child;
             }
@@ -44,11 +99,11 @@ final class NoUselessAliasRule implements Rule
             }
         }
 
-        if ($identifier === null || $alias === null) {
+        if (! $identifier instanceof Node || ! $alias instanceof Node) {
             return;
         }
 
-        $importedName  = $context->file->getText($identifier);
+        $importedName  = ltrim($context->file->getText($identifier), '\\');
         $lastSeparator = strrpos($importedName, '\\');
         $shortName     = $lastSeparator === false ? $importedName : substr($importedName, $lastSeparator + 1);
 
@@ -61,15 +116,19 @@ final class NoUselessAliasRule implements Rule
             }
         }
 
-        if ($aliasName === null || strcasecmp($aliasName, $shortName) !== 0) {
+        if ($aliasName === null || $aliasName !== $shortName) {
             return;
         }
 
-        $context->report(
-            Issue::new(
-                'Import alias ' . $aliasName . ' is identical to the imported name and is useless.',
-                $alias->span,
-            )->withHelp('Remove the alias from the import.'),
-        );
+        $issue = Issue::new(
+            'Useless alias "' . $aliasName . '" for use of "' . $importedName . '".',
+            $useKeyword->span,
+        )->withHelp('Remove the alias from the import.');
+
+        if ($itemCount === 1 && $terminator instanceof Node) {
+            $issue = $issue->withEdit(TextEdit::delete(new Span($identifier->span->end, $terminator->span->start)));
+        }
+
+        $context->report($issue);
     }
 }
