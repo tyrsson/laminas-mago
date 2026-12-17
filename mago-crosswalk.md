@@ -32,7 +32,7 @@ Status values:
 | `?T` nullable shorthand, union/intersection type operator spacing and multiline compound type splitting | `null-type-hint = "question"` and formatter type printing | Partial. `?T` and operator spacing are covered. Long compound union and intersection types are not split at `|` or `&` when over 120 columns, tracked as GAP-26. |
 | `<?php` tag must always be lower case | `invalid-open-tag`, `lowercase-keyword`, parser semantics | Approximate; lowercase tag syntax is accepted by Mago, uppercase variants need dedicated fixture confirmation. |
 | `elseif` should be used instead of `else if` (PER-CS 3 section 5.1) | None | Gap, tracked as GAP-04. |
-| Property/constant visibility, no `var`, one property or constant per statement, modifier order including `readonly` and set-visibility | `property-name`, `constant-name`, formatter | Partial. Spacing and modifier order are handled by the formatter; missing visibility, `var`, multi-property/constant declarations are not reported (GAP-02). |
+| Property/constant visibility, no `var`, one property or constant per statement, modifier order including `readonly` and set-visibility | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`, `laminas/single-constant-declaration`; `property-name`, `constant-name`, formatter | Covered by the repository extension for visibility, `var`, and one-per-statement declarations. Formatter handles spacing and modifier order. |
 | LF line endings, final newline, line width 120, trailing whitespace | `end-of-line = "lf"`, `print-width = 120`, formatter cleanup | Exact for normal code. `print-width` wraps where Mago can; it does not report unbreakable long lines. |
 | No closing tag in pure PHP files | `remove-trailing-close-tag = true`, `no-closing-tag` | Exact. |
 | Opening tag on its own line, header blocks separated by one blank line | `opening-tag-on-own-line`, `empty-line-after-opening-tag`, `empty-line-after-declare`, `empty-line-after-namespace`, `empty-line-after-use`, `separate-use-types` | Approximate. Formatter normalizes layout; file-level docblock ordering is not checked as a header block. |
@@ -49,9 +49,9 @@ Status values:
 | Closing brace must not share a line with a comment or statement | None | Gap. The formatter leaves `} // comment` in place. |
 | `new` always uses parentheses | `parentheses-in-new-expression = true` | Exact. |
 | Trait use declarations, one trait per use, blank line before remaining members | `separate-trait-use = true`, `separate-class-like-members = true` | Approximate. Blank line rules match; trait ordering is not sorted. |
-| Property visibility, no `var`, one property or constant per declaration, no underscore prefix, space after type | `property-name` camel case and formatter spacing | Partial. Missing visibility, `var` and multi-property/constant declarations are not reported. |
-| Constant visibility | None | Gap. |
-| Method visibility, no underscore prefix, braces and spacing | `method-name` camel case and formatter | Partial. Leading underscores are caught; missing visibility is not. |
+| Property visibility, no `var`, one property or constant per declaration, no underscore prefix, space after type | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`, `laminas/single-constant-declaration`; `property-name` camel case and formatter spacing | Covered by the repository extension for visibility, `var`, and one-per-statement declarations. Naming and spacing remain with `property-name` and the formatter. |
+| Constant visibility | Extension rule `laminas/member-visibility` | Covered by the repository extension. |
+| Method visibility, no underscore prefix, braces and spacing | Extension rule `laminas/member-visibility`; `method-name` camel case and formatter | Covered by the repository extension for visibility. Naming and spacing remain with `method-name` and the formatter. |
 | Argument spacing, default argument order, multiline declarations | Formatter and `optional-param-order` | Approximate. Verified trailing commas and broken parameter lists. |
 | Return type and nullable type spacing | Formatter return type and `null-type-hint = "question"` options | Exact for tested cases. |
 | Modifier order (`abstract`/`final`, visibility, `static`) | Formatter | Approximate. Tested `static public` normalized to `public static`. |
@@ -147,7 +147,7 @@ Status values:
 | `PEAR.Commenting.InlineComment` | `no-hash-comment`; formatter converts `#` to `//` | Approximate. Hash comments are reported and normalized. |
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
 | `Squiz.Commenting.FunctionComment` (most messages excluded) | No dedicated replacement | Gap. `valid-docblock` is disabled because it checks syntax, not the Laminas FunctionComment rules. |
-| `SlevomatCodingStandard.Classes.PropertyDeclaration` | Formatter property spacing and modifier normalization | Approximate. |
+| `SlevomatCodingStandard.Classes.PropertyDeclaration` | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`; formatter property spacing and modifier normalization | Covered by the repository extension for declaration rules and the formatter for spacing. |
 | `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`; formatter spacing only | Partial. Missing type hints are covered by the analyzer. Gap remains for useless `@var` annotation detection. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing` | Formatter | Exact. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHint` (native type and traversable messages excluded) | Formatter spacing only | Gap for useless `@param` annotation detection. |
@@ -179,9 +179,9 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
 - Mago formatter does not add missing visibility, remove `var`, split multi-property declarations, fix
   `else if`, convert `list()`, remove `break 1`, lowercase native function calls, remove useless
   aliases, sort trait use statements, remove empty anonymous class `()`, or split long compound
-  union and intersection types across lines. The repository extension rule
-  `laminas/no-leading-backslash-in-import` covers stripping a leading backslash from `use`
-  statements.
+  union and intersection types across lines. Repository extension rules cover stripping a leading
+  backslash from `use` statements, member visibility, the `var` keyword, and multi-property or
+  multi-constant declarations.
 - Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
   enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
 - Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
