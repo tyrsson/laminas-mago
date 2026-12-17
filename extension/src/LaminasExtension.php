@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension;
 
-use Laminas\MagoExtension\Analyzer\ExceptionSuffixPlugin;
 use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
@@ -39,7 +38,6 @@ final class LaminasExtension
                 new NoWhitespaceInCastRule(),
                 new NoUselessAliasRule(),
             ],
-            analyzerPlugins: [new ExceptionSuffixPlugin()],
         );
     }
 }
