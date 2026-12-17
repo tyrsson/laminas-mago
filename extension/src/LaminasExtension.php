@@ -13,6 +13,7 @@ use Laminas\MagoExtension\Linter\Rules\NoWhitespaceInCastRule;
 use Laminas\MagoExtension\Linter\Rules\ShortListSyntaxRule;
 use Laminas\MagoExtension\Linter\Rules\SingleConstantDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\SinglePropertyDeclarationRule;
+use Laminas\MagoExtension\Linter\Rules\UselessAliasRule;
 use Mago\Sdk\Extension;
 
 final class LaminasExtension
@@ -35,6 +36,7 @@ final class LaminasExtension
                 new ShortListSyntaxRule(),
                 new NoRedundantBreakContinueArgumentRule(),
                 new NoWhitespaceInCastRule(),
+                new UselessAliasRule(),
             ],
         );
     }
