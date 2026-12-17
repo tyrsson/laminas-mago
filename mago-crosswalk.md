@@ -139,7 +139,7 @@ Status values:
 | `SlevomatCodingStandard.Operators.DisallowEqualOperators` | `identity-comparison` | Exact. |
 | `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator` | None | Gap. `isset($x) ? $x : $default` is not flagged. |
 | `SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator` | `use-compound-assignment` | Exact. |
-| `Squiz.Operators.ValidLogicalOperators` | None | Gap. `and` and `or` are not flagged. |
+| `Squiz.Operators.ValidLogicalOperators` | Extension rule `laminas/no-logical-and-or` | Covered by the repository extension. Reports `and` and `or`; no autofix is provided because `&&` and `||` have different precedence. |
 | `Generic.Formatting.SpaceAfterCast` | Formatter `space-after-cast-unary-prefix-operators = true` | Exact for `(int)$x`. |
 | `Generic.Formatting.SpaceAfterNot` | Formatter `space-after-logical-not-unary-prefix-operator = true` | Exact. |
 | `Squiz.WhiteSpace.CastSpacing` (PSR baseline) | Extension rule `laminas/no-whitespace-in-cast` | Covered by the repository extension with an autofix. Built-in Mago 1.66.2 preserves `( int )`. |
