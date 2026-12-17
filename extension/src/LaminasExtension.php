@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension;
 
+use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
+use Laminas\MagoExtension\Linter\Rules\NoRedundantBreakContinueArgumentRule;
 use Laminas\MagoExtension\Linter\Rules\NoVarPropertyRule;
+use Laminas\MagoExtension\Linter\Rules\NoWhitespaceInCastRule;
+use Laminas\MagoExtension\Linter\Rules\ShortListSyntaxRule;
 use Laminas\MagoExtension\Linter\Rules\SingleConstantDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\SinglePropertyDeclarationRule;
 use Mago\Sdk\Extension;
@@ -27,6 +31,10 @@ final class LaminasExtension
                 new NoVarPropertyRule(),
                 new SinglePropertyDeclarationRule(),
                 new SingleConstantDeclarationRule(),
+                new ElseIfKeywordRule(),
+                new ShortListSyntaxRule(),
+                new NoRedundantBreakContinueArgumentRule(),
+                new NoWhitespaceInCastRule(),
             ],
         );
     }
