@@ -75,3 +75,50 @@ jobs:
 
       - name: Run Mago
         run: mago ${{ matrix.args }}
+
+  extension-tests:
+    name: extension tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit --configuration phpunit.xml
+
+      - name: Read Mago version from mago.toml
+        id: version
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' mago.toml | tr -d '\r')"
+          if [ -z "${version}" ]; then
+            echo "No version pin found in mago.toml" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Mago
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          asset="mago-${VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl --proto '=https' --tlsv1.2 -fsSL -o "${asset}" "https://github.com/carthage-software/mago/releases/download/${VERSION}/${asset}"
+          gh attestation verify "${asset}" --repo carthage-software/mago --signer-workflow carthage-software/mago/.github/workflows/cd.yml
+          tar -xzf "${asset}"
+          echo "${PWD}/mago-${VERSION}-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
+
+      - name: Run extension corpus
+        run: mago --workspace tests/corpus lint --only laminas/no-leading-backslash-in-import,laminas/member-visibility,laminas/no-var-property,laminas/single-property-declaration,laminas/single-constant-declaration --reporting-format=medium
