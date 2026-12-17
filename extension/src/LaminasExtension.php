@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Laminas\MagoExtension;
 
 use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
+use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
 use Laminas\MagoExtension\Linter\Rules\NoRedundantBreakContinueArgumentRule;
@@ -37,6 +38,7 @@ final class LaminasExtension
                 new NoRedundantBreakContinueArgumentRule(),
                 new NoWhitespaceInCastRule(),
                 new NoUselessAliasRule(),
+                new LowercasePhpFunctionRule(),
             ],
         );
     }
