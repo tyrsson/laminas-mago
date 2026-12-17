@@ -280,3 +280,6 @@ check-missing-type-hints = true
 
 [guard]
 minimum-fail-level = "Help"
+
+[extension-hosts.laminas]
+command = ["php", ".mago/laminas-worker.php"]

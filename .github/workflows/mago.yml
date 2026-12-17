@@ -36,6 +36,16 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
       - name: Read Mago version from mago.toml
         id: version
         run: |
@@ -59,6 +69,9 @@ jobs:
 
       - name: Verify Mago version
         run: mago --version
+
+      - name: Validate Mago extensions
+        run: mago --no-version-check extension validate
 
       - name: Run Mago
         run: mago ${{ matrix.args }}

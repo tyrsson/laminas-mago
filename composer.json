@@ -1,0 +1,15 @@
+{
+    "name": "laminas/laminas-mago-extension",
+    "description": "Mago extension rules for the Laminas coding standard",
+    "type": "library",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "carthage-software/mago": "1.66.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Laminas\\MagoExtension\\": "extension/src/"
+        }
+    }
+}
