@@ -15,13 +15,13 @@ use function strcasecmp;
 use function strrpos;
 use function substr;
 
-final class UselessAliasRule implements Rule
+final class NoUselessAliasRule implements Rule
 {
     public function getDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            code: 'laminas/useless-alias',
-            name: 'Useless alias',
+            code: 'laminas/no-useless-alias',
+            name: 'No useless alias',
             description: 'Disallows import aliases that are identical to the imported name.',
             defaultLevel: Level::Error,
             defaultEnabled: true,

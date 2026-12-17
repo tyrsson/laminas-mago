@@ -8,12 +8,12 @@ use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
 use Laminas\MagoExtension\Linter\Rules\NoRedundantBreakContinueArgumentRule;
+use Laminas\MagoExtension\Linter\Rules\NoUselessAliasRule;
 use Laminas\MagoExtension\Linter\Rules\NoVarPropertyRule;
 use Laminas\MagoExtension\Linter\Rules\NoWhitespaceInCastRule;
 use Laminas\MagoExtension\Linter\Rules\ShortListSyntaxRule;
 use Laminas\MagoExtension\Linter\Rules\SingleConstantDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\SinglePropertyDeclarationRule;
-use Laminas\MagoExtension\Linter\Rules\UselessAliasRule;
 use Mago\Sdk\Extension;
 
 final class LaminasExtension
@@ -36,7 +36,7 @@ final class LaminasExtension
                 new ShortListSyntaxRule(),
                 new NoRedundantBreakContinueArgumentRule(),
                 new NoWhitespaceInCastRule(),
-                new UselessAliasRule(),
+                new NoUselessAliasRule(),
             ],
         );
     }
