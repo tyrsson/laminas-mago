@@ -42,7 +42,7 @@ Status values:
 | PSR-1 side effects versus declarations | `no-side-effects-with-declarations = true` | Exact for the tested fixture. |
 | PSR-1 namespace of at least one level and one class per file | `require-namespace = true`, `single-class-per-file = true` | Exact for class files. Global function and constant files may also be flagged by `require-namespace`. |
 | PSR-1 class, constant and method names | `class-name = { psr = true }`, `constant-name`, `method-name = { camel = true }` | Exact for tested cases. |
-| Import statements must not start with a backslash | None | Gap in Mago 1.66.2. Formatter, lint (including `--pedantic`), analyzer, guard and fix leave `use \Foo\Bar;` unchanged. PER-CS 3 section 3 and legacy PHPCS require this; PHP-CS-Fixer has the dedicated `no_leading_import_slash` rule. |
+| Import statements must not start with a backslash | Extension rule `laminas/no-leading-backslash-in-import` | Covered by the repository extension. Built-in Mago 1.66.2 formatter, lint (including `--pedantic`), analyzer, guard and fix leave `use \Foo\Bar;` unchanged. |
 | Compound namespace depth | None | Gap. |
 | Declare statement formatting and strict types | `strict-types`, `space-around-assignment-in-declare = false`, `empty-line-after-opening-tag`, `empty-line-after-declare`, `combine-opening-tag-and-declare = false` | Exact for the Laminas layout. |
 | Class declaration, extends/implements wrapping, opening and closing brace rules | Formatter brace options | Approximate. Implements list wraps one interface per line after the keyword. |
@@ -102,7 +102,7 @@ Status values:
 | `SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses` | Formatter `sort-uses = "alphanumeric-ascending"` | Approximate. PHPCS uses natural case-insensitive sorting; Mago uses alphanumeric ascending. |
 | `WebimpressCodingStandard.Namespaces.ConstAndFunctionKeywords` | Formatter and `lowercase-keyword` | Exact. Formatter lowercases `use FUNCTION` and `use CONST`. |
 | `SlevomatCodingStandard.Namespaces.UnusedUses` (`searchAnnotations = true`) | `no-redundant-use` | Approximate. Imports used only in docblock annotations are kept. Mago also flags imports from the current namespace as redundant, which PHPCS does not report. |
-| `SlevomatCodingStandard.Namespaces.UseDoesNotStartWithBackslash` | None | Gap in Mago 1.66.2. PHP-CS-Fixer covers this with `no_leading_import_slash` (`NoLeadingImportSlashFixer`), included in its `@PSR12`, `@PER-CS`, `@Symfony` and `@PhpCsFixer` rule sets. |
+| `SlevomatCodingStandard.Namespaces.UseDoesNotStartWithBackslash` | Extension rule `laminas/no-leading-backslash-in-import` | Covered by the repository extension with an autofix. Built-in Mago 1.66.2 has no rule for this. |
 | `SlevomatCodingStandard.Namespaces.DisallowGroupUse` | Formatter `expand-use-groups = true` | Exact. Verified on group use. |
 | `SlevomatCodingStandard.Namespaces.MultipleUsesPerLine` | Formatter split each import | Exact. Verified on `use Foo\A, Foo\B;`. |
 | `SlevomatCodingStandard.Namespaces.NamespaceSpacing` | Formatter `empty-line-after-namespace`, `empty-line-after-use`, `separate-use-types` | Approximate. Blank lines between namespace, use groups and code are normalized. |
@@ -177,9 +177,11 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   extends, implements, type hints (including catch types), trait use, instantiation, static calls,
   static properties, class constants and `instanceof`, but not `use` import declarations.
 - Mago formatter does not add missing visibility, remove `var`, split multi-property declarations, fix
-  `else if`, convert `list()`, remove `break 1`, lowercase native function calls, strip a leading
-  backslash from `use` statements, remove useless aliases, sort trait use statements, remove empty
-  anonymous class `()`, or split long compound union and intersection types across lines.
+  `else if`, convert `list()`, remove `break 1`, lowercase native function calls, remove useless
+  aliases, sort trait use statements, remove empty anonymous class `()`, or split long compound
+  union and intersection types across lines. The repository extension rule
+  `laminas/no-leading-backslash-in-import` covers stripping a leading backslash from `use`
+  statements.
 - Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
   enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
 - Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
