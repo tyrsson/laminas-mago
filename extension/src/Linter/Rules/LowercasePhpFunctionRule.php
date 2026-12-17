@@ -186,8 +186,7 @@ final class LowercasePhpFunctionRule implements Rule
             Issue::new(
                 sprintf($messageTemplate, $expected, $name),
                 $span,
-            )->withHelp('Use ' . $expected . ' instead.')
-                ->withEdit(TextEdit::replace($span, $expected)),
+            )->withHelp('Use ' . $expected . ' instead.')->withEdit(TextEdit::replace($span, $expected)),
         );
     }
 }
