@@ -83,7 +83,7 @@ Status values:
 | `Squiz.PHP.NonExecutableCode` | Analyzer `analyze-dead-code = true` (`unevaluated-code`) | Partial. Requires the default `find-unused-expressions = true`; detects unreachable code after return. |
 | `Generic.WhiteSpace.LanguageConstructSpacing` | Formatter | Exact. |
 | `WebimpressCodingStandard.Formatting.RedundantParentheses` | `no-redundant-parentheses` | Approximate. Verified that redundant grouped parentheses are caught and parenthesized `new` member access is not flagged. |
-| `Squiz.PHP.LowercasePHPFunctions` | None | Gap. Formatter leaves `STRLEN()` uppercase; `lowercase-keyword` does not cover function calls. |
+| `Squiz.PHP.LowercasePHPFunctions` | Extension rule `laminas/lowercase-php-function` | Covered by the repository extension for native function calls and `use function` imports, with an autofix. |
 | `SlevomatCodingStandard.TypeHints.DeclareStrictTypes` | `strict-types` and formatter declare options | Exact for layout and presence. |
 | `WebimpressCodingStandard.WhiteSpace.BlankLine` | Formatter collapses runs of blank lines to one | Approximate. Verified in fixture. |
 | `WebimpressCodingStandard.WhiteSpace.BraceBlankLine` | Formatter removes blank lines after opening and before closing braces | Approximate. Verified in fixture. |
