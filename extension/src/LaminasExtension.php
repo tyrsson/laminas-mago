@@ -8,6 +8,7 @@ use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
+use Laminas\MagoExtension\Linter\Rules\NoLogicalAndOrRule;
 use Laminas\MagoExtension\Linter\Rules\NoRedundantBreakContinueArgumentRule;
 use Laminas\MagoExtension\Linter\Rules\NoUselessAliasRule;
 use Laminas\MagoExtension\Linter\Rules\NoVarPropertyRule;
@@ -39,6 +40,7 @@ final class LaminasExtension
                 new NoWhitespaceInCastRule(),
                 new NoUselessAliasRule(),
                 new LowercasePhpFunctionRule(),
+                new NoLogicalAndOrRule(),
             ],
         );
     }
