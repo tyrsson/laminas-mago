@@ -69,8 +69,7 @@ final class NoUselessAliasRule implements Rule
             Issue::new(
                 'Import alias ' . $aliasName . ' is identical to the imported name and is useless.',
                 $alias->span,
-            )
-                ->withHelp('Remove the alias from the import.'),
+            )->withHelp('Remove the alias from the import.'),
         );
     }
 }
