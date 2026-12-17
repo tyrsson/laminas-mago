@@ -121,4 +121,7 @@ jobs:
           echo "${PWD}/mago-${VERSION}-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
 
       - name: Run extension corpus
-        run: mago --workspace tests/corpus lint --only laminas/no-leading-backslash-in-import,laminas/member-visibility,laminas/no-var-property,laminas/single-property-declaration,laminas/single-constant-declaration --reporting-format=medium
+        run: >-
+          mago --workspace tests/corpus lint
+          --only laminas/no-leading-backslash-in-import,laminas/member-visibility,laminas/no-var-property,laminas/single-property-declaration,laminas/single-constant-declaration,laminas/elseif-keyword,laminas/short-list-syntax,laminas/no-redundant-break-continue-argument,laminas/no-whitespace-in-cast
+          --reporting-format=medium
