@@ -15,7 +15,6 @@ includes = ["vendor"]
 [source.glob]
 literal-separator = false
 
-# PER Coding Style 3 and the Laminas additions are enforced by the formatter.
 [formatter]
 preset = "default"
 print-width = 120
