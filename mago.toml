@@ -9,13 +9,12 @@ php-version = "8.3.0"
 # See mago-crosswalk.md and mago-gaps.md.
 
 [source]
-paths = ["src", "test"]
+paths = ["src", "test", "extension", ".mago"]
 includes = ["vendor"]
 
 [source.glob]
 literal-separator = false
 
-# PSR-12 and Laminas layout rules are enforced by the formatter.
 [formatter]
 preset = "default"
 print-width = 120

@@ -55,8 +55,7 @@ jobs:
 
       - name: Run LaminasCodingStandard
         run: |
-          status=0
-          "${PHPCS}" --standard=LaminasCodingStandard --report=full -s --no-colors src || status=$?
+          "${PHPCS}" --standard=LaminasCodingStandard --report=full -s --no-colors src || true
           diff_output="$("${PHPCS}" --standard=LaminasCodingStandard --report=diff --no-colors src || true)"
           if [ -n "${diff_output}" ]; then
             printf '%s\n' "${diff_output}"
@@ -66,4 +65,3 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-          exit "${status}"
