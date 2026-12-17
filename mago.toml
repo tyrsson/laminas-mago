@@ -9,7 +9,7 @@ php-version = "8.3.0"
 # See mago-crosswalk.md and mago-gaps.md.
 
 [source]
-paths = ["src", "test"]
+paths = ["src", "test", "extension", ".mago"]
 includes = ["vendor"]
 
 [source.glob]
