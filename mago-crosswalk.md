@@ -112,7 +112,7 @@ Status values:
 | `Squiz.Classes.ClassFileName` | `file-name` and `single-class-per-file` | Exact for class filename matching. |
 | `Generic.NamingConventions.ConstructorName` | `no-legacy-constructor` | Exact. |
 | `WebimpressCodingStandard.NamingConventions.AbstractClass` | `class-name = { psr = true }` | Exact. Verified abstract class prefix enforcement. |
-| `WebimpressCodingStandard.NamingConventions.Exception` | None | Gap. `class-name` does not check Throwable subclasses for the `Exception` suffix. |
+| `WebimpressCodingStandard.NamingConventions.Exception` | Analyzer issue `laminas/exception-suffix` | Covered by the repository extension for classes descending from `Throwable`. |
 | `WebimpressCodingStandard.NamingConventions.Interface` | `interface-name = { psr = true }` | Exact. Verified `*Interface` suffix and case. |
 | `WebimpressCodingStandard.NamingConventions.Trait` | `trait-name = { psr = true }` | Exact. Verified `*Trait` suffix and case. |
 | `WebimpressCodingStandard.PHP.CorrectClassNameCase` | Analyzer `check-name-casing = true` | Exact. Emits `incorrect-class-like-casing`. |
@@ -171,7 +171,8 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
 - `variable-name` flags reserved superglobals such as `$_SERVER`; the Webimpress sniff exempts them.
 - `no-redundant-use` flags imports from the current namespace; Slevomat `UnusedUses` does not.
 - `class-name` with `psr = true` enforces the `Abstract` prefix and class case, but does not enforce the
-  `Exception` suffix on Throwable subclasses.
+  `Exception` suffix on Throwable subclasses. Repository analyzer issue `laminas/exception-suffix` covers
+  classes descending from `Throwable`.
 - `no-global` also flags `$GLOBALS`, while the PHPCS rule checks the `global` keyword.
 - `no-fully-qualified-global-class-like` covers fully qualified class-like references in attributes,
   extends, implements, type hints (including catch types), trait use, instantiation, static calls,
