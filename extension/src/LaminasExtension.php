@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension;
 
+use Laminas\MagoExtension\Linter\Rules\AlphabeticallySortedTraitsRule;
 use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
@@ -43,6 +44,7 @@ final class LaminasExtension
                 new LowercasePhpFunctionRule(),
                 new NoLogicalAndOrRule(),
                 new NoEmptyStatementRule(),
+                new AlphabeticallySortedTraitsRule(),
             ],
         );
     }
