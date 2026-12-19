@@ -84,6 +84,7 @@ confirmed table below.
 | GAP-20 | Medium | `isset($x) ? $x : $default` is not simplified to `$x ?? $default` | `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator` | No relevant lint or analyze diagnostic. `prefer-null-coalescing-assignment` handles a different `??=` pattern | Upstream lint fixer, or extension |
 | GAP-21 | Medium | `and` and `or` are not reported or rewritten to `&&` and `||` | `Squiz.Operators.ValidLogicalOperators` | Built-in Mago 1.66.2 lint does not report `and` in a fixture expression. Analyze only reports unrelated precedence/unused-statement effects; format adds parentheses instead of replacing the operator. Covered by repository extension rule `laminas/no-logical-and-or` | Implemented in extension; upstream rule optional |
 | GAP-22 | Low | Forbidden comment phrases are not reported: `// constructor.`, `// Created by John Doe.` | `SlevomatCodingStandard.Commenting.ForbiddenComments` | Lint and analyze report nothing for the configured Webimpress/Laminas patterns | Upstream configurable lint rule, or extension |
+| GAP-27 | Medium | Multiple traits imported in a single use statement are not reported: `use TraitZ, TraitA;` | `PSR12.Traits.UseDeclaration.MultipleImport` | Built-in Mago 1.66.2 lint (including `--pedantic`) reports nothing for `use TraitZ, TraitA;`, while format splits the statement when run. Covered by repository extension rule `laminas/single-trait-use` with a safe autofix | Implemented in extension; upstream rule optional |
 
 ## PER-CS 3 alignment gaps
 
