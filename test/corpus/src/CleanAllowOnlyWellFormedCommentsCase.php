@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Laminas\Corpus;
 
-class CleanNoTrailingCommentsCase
+class CleanAllowOnlyWellFormedCommentsCase
 {
-    // standalone comment
+    /**
+     * Property description.
+     */
     public int $value = 1;
 
     public function run(): void
@@ -16,5 +18,10 @@ class CleanNoTrailingCommentsCase
         $other = 3;
         /* standalone block comment */
         $other++;
+
+        /**
+         * Statement docblock.
+         */
+        $value = 4;
     }
 }

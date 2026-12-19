@@ -147,7 +147,7 @@ Status values:
 | `SlevomatCodingStandard.Functions.UnusedInheritedVariablePassedToClosure` | `no-unused-closure-capture` | Exact. |
 | `PEAR.Commenting.InlineComment` | `no-hash-comment`; formatter converts `#` to `//` | Approximate. Hash comments are reported and normalized. |
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
-| `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/no-trailing-comments` | Covered by the repository extension with a safe autofix that moves the comment to its own line above the code. |
+| `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/allow-only-well-formed-comments` | Covered by the repository extension with a safe autofix. Trailing comments are moved above the code, or merged into an adjacent docblock. Standalone `//` comments adjacent to a docblock are also merged into the docblock. |
 | `Squiz.Commenting.FunctionComment` (most messages excluded) | No dedicated replacement | Gap. `valid-docblock` is disabled because it checks syntax, not the Laminas FunctionComment rules. |
 | `SlevomatCodingStandard.Classes.PropertyDeclaration` | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`; formatter property spacing and modifier normalization | Covered by the repository extension for declaration rules and the formatter for spacing. |
 | `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`; formatter spacing only | Partial. Missing type hints are covered by the analyzer. Gap remains for useless `@var` annotation detection. |
@@ -188,7 +188,7 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   function calls, alternative logical operators, empty non-loop control structures,
   grouped and alphabetically sorted trait use statements, splitting multiple traits imported in one use
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator, and
-  rejecting trailing comments after code.
+  normalizing trailing and docblock-adjacent comments.
 - Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
   enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
 - Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
