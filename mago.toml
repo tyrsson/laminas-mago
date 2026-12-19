@@ -5,11 +5,11 @@ php-version = "8.3.0"
 # Laminas coding style configuration derived from webware-tools/mago.toml.
 # Target baseline: PER Coding Style 3.1 plus the Laminas additions from the
 # laminas-coding-standard 4 guide (open PR #93). The legacy Laminas 3 PSR-12
-# ruleset is mapped in mago-crosswalk.md for migration reference.
-# See mago-crosswalk.md and mago-gaps.md.
+# ruleset is mapped in docs/v1/research/mago-crosswalk.md for migration reference.
+# See docs/v1/research/mago-crosswalk.md and docs/v1/research/mago-gaps.md.
 
 [source]
-paths = ["src", "test", "extension", ".mago", "tests/Unit"]
+paths = ["src", "examples", "test/Unit", ".mago"]
 includes = ["vendor"]
 
 [source.glob]
@@ -271,7 +271,7 @@ valid-docblock = { enabled = false }
 [analyzer]
 minimum-fail-level = "Help"
 ignore = [
-    { code = "unhandled-thrown-type", in = "tests/Unit" },
+    { code = "unhandled-thrown-type", in = "test/Unit" },
 ]
 find-unused-definitions = false
 memoize-properties = false
