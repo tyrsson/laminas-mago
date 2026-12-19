@@ -24,5 +24,5 @@ class CommentedTraits
 {
     use TraitA;
     // keep me
-    use TraitZ; // trailing z
+    use TraitZ;
 }
