@@ -10,13 +10,20 @@ use Mago\Sdk\Linter\RuleDefinition;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
 use Mago\Sdk\Reporting\TextEdit;
+use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 
 use function count;
+use function implode;
 use function sprintf;
 use function str_replace;
 use function strcasecmp;
+use function strlen;
+use function strpos;
+use function strrpos;
+use function substr;
+use function trim;
 use function usort;
 
 final class AlphabeticallySortedTraitsRule implements Rule
@@ -26,7 +33,7 @@ final class AlphabeticallySortedTraitsRule implements Rule
         return new RuleDefinition(
             code: 'laminas/alphabetically-sorted-traits',
             name: 'Alphabetically sorted traits',
-            description: 'Requires trait use statements in a class, trait, or anonymous class to be sorted alphabetically.',
+            description: 'Requires trait use statements in a class, trait, or anonymous class to be declared together and sorted alphabetically.',
             defaultLevel: Level::Error,
             defaultEnabled: true,
             targets: [NodeKind::Class_, NodeKind::Trait, NodeKind::AnonymousClass],
@@ -35,13 +42,15 @@ final class AlphabeticallySortedTraitsRule implements Rule
 
     public function lint(LintContext $context): void
     {
-        $uses = [];
+        $uses        = [];
+        $memberIndex = 0;
 
         foreach ($context->file->getChildren($context->node) as $member) {
             if ($member->kind !== NodeKind::ClassLikeMember) {
                 continue;
             }
 
+            $position = $memberIndex++;
             $traitUse = $this->firstChild($context, $member, NodeKind::TraitUse);
 
             if (! $traitUse instanceof Node) {
@@ -67,10 +76,42 @@ final class AlphabeticallySortedTraitsRule implements Rule
                 continue;
             }
 
-            $uses[] = ['name' => $name, 'keyword' => $keyword, 'node' => $traitUse];
+            $uses[] = ['name' => $name, 'keyword' => $keyword, 'node' => $traitUse, 'member' => $position];
         }
 
         $count = count($uses);
+
+        if ($count === 0) {
+            return;
+        }
+
+        $firstMisplaced = null;
+
+        for ($index = 1; $index < $count; $index++) {
+            if ($uses[$index]['member'] !== ($uses[$index - 1]['member'] + 1)) {
+                $firstMisplaced = $uses[$index];
+                break;
+            }
+        }
+
+        if ($firstMisplaced !== null) {
+            $issue = Issue::new(
+                'Traits must be declared together.',
+                $firstMisplaced['keyword']->span,
+            )->withHelp('Declare all trait use statements together and sort them alphabetically.');
+
+            $edits = $this->groupedEdits($context, $uses);
+
+            if ($edits !== null) {
+                foreach ($edits as $edit) {
+                    $issue = $issue->withEdit($edit);
+                }
+            }
+
+            $context->report($issue);
+
+            return;
+        }
 
         for ($index = 1; $index < $count; $index++) {
             if ($this->compare($uses[$index]['name'], $uses[$index - 1]['name']) >= 0) {
@@ -99,6 +140,74 @@ final class AlphabeticallySortedTraitsRule implements Rule
 
             return;
         }
+    }
+
+    /**
+     * @param list<array{name: string, keyword: Node, node: Node, member: int}> $uses
+     *
+     * @return list<TextEdit>|null
+     */
+    private function groupedEdits(LintContext $context, array $uses): ?array
+    {
+        $contents  = $context->file->contents;
+        $first     = $uses[0];
+        $lineStart = strrpos(substr($contents, 0, $first['node']->span->start), "\n");
+        $lineStart = $lineStart === false ? 0 : $lineStart + 1;
+        $prefix    = substr($contents, $lineStart, $first['node']->span->start - $lineStart);
+
+        if (trim($prefix) !== '') {
+            return null;
+        }
+
+        $indent = $prefix;
+
+        foreach ($uses as $use) {
+            $lineEnd = strpos($contents, "\n", $use['node']->span->end);
+            $lineEnd = $lineEnd === false ? strlen($contents) : $lineEnd;
+            $suffix  = substr($contents, $use['node']->span->end, $lineEnd - $use['node']->span->end);
+
+            if (trim($suffix) !== '') {
+                return null;
+            }
+        }
+
+        $sorted = $uses;
+        usort($sorted, fn(array $a, array $b): int => $this->compare($a['name'], $b['name']));
+
+        $lines = [];
+
+        foreach ($sorted as $use) {
+            $lines[] = $context->file->getText($use['node']);
+        }
+
+        $edits = [
+            TextEdit::replace(
+                $first['node']->span,
+                implode("\n" . $indent, $lines) . "\n",
+            ),
+        ];
+
+        $count = count($uses);
+
+        for ($index = 1; $index < $count; $index++) {
+            $node      = $uses[$index]['node'];
+            $lineStart = strrpos(substr($contents, 0, $node->span->start), "\n");
+            $lineStart = $lineStart === false ? 0 : $lineStart + 1;
+            $lineEnd   = strpos($contents, "\n", $node->span->end);
+            $lineEnd   = $lineEnd === false ? strlen($contents) : $lineEnd;
+            $prefix    = substr($contents, $lineStart, $node->span->start - $lineStart);
+            $suffix    = substr($contents, $node->span->end, $lineEnd - $node->span->end);
+
+            if (trim($prefix) === '' && trim($suffix) === '') {
+                $deleteEnd = $lineEnd < strlen($contents) ? $lineEnd + 1 : $lineEnd;
+                $edits[]   = TextEdit::delete(new Span($lineStart, $deleteEnd));
+                continue;
+            }
+
+            $edits[] = TextEdit::delete($node->span);
+        }
+
+        return $edits;
     }
 
     private function compare(string $a, string $b): int

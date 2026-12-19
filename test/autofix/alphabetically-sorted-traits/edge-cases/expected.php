@@ -7,8 +7,17 @@ namespace Fixture\Edge;
 class InterleavedTraits
 {
     use TraitA;
-    public int $x = 1;
     use TraitZ;
+
+    public int $x = 1;
+}
+
+class SortedInterleavedTraits
+{
+    use TraitA;
+    use TraitZ;
+
+    public int $x = 1;
 }
 
 class CommentedTraits

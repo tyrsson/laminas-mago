@@ -51,6 +51,22 @@ class CombinedTraits
     use TraitB;
 }
 
+class InterleavedTraits
+{
+    use TraitZ;
+    public int $x = 1;
+    // @mago-expect lint:laminas/alphabetically-sorted-traits
+    use TraitA;
+}
+
+class SortedInterleavedTraits
+{
+    use TraitA;
+    public int $x = 1;
+    // @mago-expect lint:laminas/alphabetically-sorted-traits
+    use TraitZ;
+}
+
 trait TraitUsingTraits
 {
     use TraitB;

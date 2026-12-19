@@ -48,7 +48,7 @@ Status values:
 | Class declaration, extends/implements wrapping, opening and closing brace rules | Formatter brace options | Approximate. Implements list wraps one interface per line after the keyword. |
 | Closing brace must not share a line with a comment or statement | None | Gap. The formatter leaves `} // comment` in place. |
 | `new` always uses parentheses | `parentheses-in-new-expression = true` | Exact. |
-| Trait use declarations, one trait per use, blank line before remaining members | `separate-trait-use = true`, `separate-class-like-members = true`; extension rules `laminas/alphabetically-sorted-traits`, `laminas/single-trait-use` | Approximate. Blank line rules match. Trait ordering and one trait per use statement are covered by the repository extension. |
+| Trait use declarations, one trait per use, blank line before remaining members | `separate-trait-use = true`, `separate-class-like-members = true`; extension rules `laminas/alphabetically-sorted-traits`, `laminas/single-trait-use` | Approximate. Blank line rules match. Trait ordering, grouped trait declarations, and one trait per use statement are covered by the repository extension. |
 | Property visibility, no `var`, one property or constant per declaration, no underscore prefix, space after type | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`, `laminas/single-constant-declaration`; `property-name` camel case and formatter spacing | Covered by the repository extension for visibility, `var`, and one-per-statement declarations. Naming and spacing remain with `property-name` and the formatter. |
 | Constant visibility | Extension rule `laminas/member-visibility` | Covered by the repository extension. |
 | Method visibility, no underscore prefix, braces and spacing | Extension rule `laminas/member-visibility`; `method-name` camel case and formatter | Covered by the repository extension for visibility. Naming and spacing remain with `method-name` and the formatter. |
@@ -120,7 +120,7 @@ Status values:
 | `SlevomatCodingStandard.Classes.ModernClassNameReference` | `no-literal-namespace-string` covers string class names only | Partial. `__CLASS__`, `get_class()` and related calls are not covered. |
 | `WebimpressCodingStandard.Formatting.StringClassReference` | `no-literal-namespace-string` | Approximate. Mago flags FQCN-shaped strings without checking that the class exists; PHPCS checks existence via reflection. |
 | `WebimpressCodingStandard.Formatting.DoubleColon` | Formatter | Exact. |
-| `WebimpressCodingStandard.Classes.AlphabeticallySortedTraits` | Extension rule `laminas/alphabetically-sorted-traits` | Covered by the repository extension for classes, traits, and anonymous classes, with a safe autofix. |
+| `WebimpressCodingStandard.Classes.AlphabeticallySortedTraits` | Extension rule `laminas/alphabetically-sorted-traits` | Covered by the repository extension for classes, traits, and anonymous classes, with a safe autofix. Also requires all trait use statements to be declared together. |
 | `PSR12.Traits.UseDeclaration` (`MultipleImport`) | Extension rule `laminas/single-trait-use`; formatter `separate-trait-use` | Covered by the repository extension for trait use statements without an adaptation block, with a safe autofix. The formatter also splits plain combined statements when run. |
 | `WebimpressCodingStandard.Classes.NoNullValues` | `no-null-property-init` | Partial. Flags redundant `= null` on untyped properties; does not cover the invalid non-nullable typed default case. |
 | `WebimpressCodingStandard.Methods.LineAfter` | Formatter `empty-line-after-method = true` | Exact. |
@@ -185,7 +185,7 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   multi-constant declarations, the `elseif` keyword, short list syntax, redundant `break 1` or
   `continue 1` arguments, cast internal whitespace, useless import aliases, lowercase native
   function calls, alternative logical operators, empty non-loop control structures,
-  alphabetically sorted trait use statements, splitting multiple traits imported in one use
+  grouped and alphabetically sorted trait use statements, splitting multiple traits imported in one use
   statement, and replacing `isset` or null comparison ternaries with the null coalesce operator.
 - Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
   enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
