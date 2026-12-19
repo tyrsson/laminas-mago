@@ -9,7 +9,7 @@ php-version = "8.3.0"
 # See mago-crosswalk.md and mago-gaps.md.
 
 [source]
-paths = ["src", "test", "extension", ".mago", "tests/Unit"]
+paths = ["src", "test/Unit", "extension", ".mago"]
 includes = ["vendor"]
 
 [source.glob]
@@ -271,7 +271,7 @@ valid-docblock = { enabled = false }
 [analyzer]
 minimum-fail-level = "Help"
 ignore = [
-    { code = "unhandled-thrown-type", in = "tests/Unit" },
+    { code = "unhandled-thrown-type", in = "test/Unit" },
 ]
 find-unused-definitions = false
 memoize-properties = false

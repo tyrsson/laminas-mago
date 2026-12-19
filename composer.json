@@ -17,7 +17,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Laminas\\MagoExtension\\Tests\\": "tests/Unit/"
+            "Laminas\\MagoExtension\\Tests\\": "test/Unit/"
         }
     }
 }

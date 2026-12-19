@@ -96,9 +96,6 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress
 
-      - name: Run PHPUnit
-        run: vendor/bin/phpunit --configuration phpunit.xml
-
       - name: Read Mago version from mago.toml
         id: version
         run: |
@@ -120,8 +117,11 @@ jobs:
           tar -xzf "${asset}"
           echo "${PWD}/mago-${VERSION}-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
 
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit --configuration phpunit.xml
+
       - name: Run extension corpus
         run: >-
-          mago --workspace tests/corpus lint
+          mago --workspace test/corpus lint
           --only laminas/no-leading-backslash-in-import,laminas/member-visibility,laminas/no-var-property,laminas/single-property-declaration,laminas/single-constant-declaration,laminas/elseif-keyword,laminas/short-list-syntax,laminas/no-redundant-break-continue-argument,laminas/no-whitespace-in-cast,laminas/no-useless-alias,laminas/lowercase-php-function,laminas/no-logical-and-or,laminas/no-empty-statement,laminas/alphabetically-sorted-traits,laminas/single-trait-use,laminas/require-null-coalesce-operator
           --reporting-format=medium
