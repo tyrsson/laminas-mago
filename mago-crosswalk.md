@@ -131,7 +131,7 @@ Status values:
 | `SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue` | `explicit-nullable-param` | Exact. Verified `int $x = null` is reported. |
 | `Generic.CodeAnalysis.UnnecessaryFinalModifier` | `no-redundant-final` | Exact. |
 | `WebimpressCodingStandard.ControlStructures.BreakAndContinue` | Extension rule `laminas/no-redundant-break-continue-argument`; formatter normalizes `break 2;` spacing | Covered by the repository extension for redundant `break 1;` and `continue 1;` with an autofix. |
-| `Generic.CodeAnalysis.EmptyStatement` (catch excluded) | `no-empty-loop` for loops | Partial. Empty `if` statements are not reported. Empty catch is correctly allowed because `no-empty-catch-clause` is disabled. |
+| `Generic.CodeAnalysis.EmptyStatement` (catch excluded) | `no-empty-loop` for loops; Extension rule `laminas/no-empty-statement` for `if`, `elseif`, `else`, `switch`, `match`, `try`, and `finally` | Covered by `no-empty-loop` for loops and the repository extension for non-loop control structures. Empty catch is correctly allowed because `no-empty-catch-clause` is disabled. |
 | `WebimpressCodingStandard.ControlStructures.ContinueInSwitch` | `switch-continue-to-break` | Exact. |
 | `SlevomatCodingStandard.Exceptions.DeadCatch` | Analyzer `check-dead-catch = true` with `check-throws = true` | Approximate. `check-throws` is required for the detection to run and also enforces documented throws (extra to PHPCS). Mago also flags subclass ordering such as `catch (Exception)` before `catch (RuntimeException)`. |
 | `Generic.Formatting.MultipleStatementAlignment` | Formatter `align-assignment-like = true` | Approximate. Alignment groups can differ, for example around multiline assignments. |
