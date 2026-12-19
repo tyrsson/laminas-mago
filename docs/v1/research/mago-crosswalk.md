@@ -79,7 +79,7 @@ Status values:
 | `Generic.PHP.SAPIUsage` | `disallowed-functions` entry for `php_sapi_name` | Exact. |
 | `Generic.PHP.ForbiddenFunctions` | `disallowed-functions` with the 21 Laminas forbidden functions | Exact. Help text gives the Laminas replacement. |
 | `Squiz.WhiteSpace.SemicolonSpacing` | Formatter | Exact. |
-| `WebimpressCodingStandard.PHP.RedundantSemicolon` | Formatter removes duplicate semicolons | Approximate. Verified on `;;`. |
+| `WebimpressCodingStandard.PHP.RedundantSemicolon` | `no-noop`; formatter removes duplicate semicolons | Covered by `no-noop` with a safe autofix. The formatter also removes duplicate semicolons. |
 | `Squiz.PHP.NonExecutableCode` | Analyzer `analyze-dead-code = true` (`unevaluated-code`) | Partial. Requires the default `find-unused-expressions = true`; detects unreachable code after return. |
 | `Generic.WhiteSpace.LanguageConstructSpacing` | Formatter | Exact. |
 | `WebimpressCodingStandard.Formatting.RedundantParentheses` | `no-redundant-parentheses` | Approximate. Verified that redundant grouped parentheses are caught and parenthesized `new` member access is not flagged. |
@@ -116,7 +116,7 @@ Status values:
 | `WebimpressCodingStandard.NamingConventions.Interface` | `interface-name = { psr = true }` | Exact. Verified `*Interface` suffix and case. |
 | `WebimpressCodingStandard.NamingConventions.Trait` | `trait-name = { psr = true }` | Exact. Verified `*Trait` suffix and case. |
 | `WebimpressCodingStandard.PHP.CorrectClassNameCase` | Analyzer `check-name-casing = true` | Exact. Emits `incorrect-class-like-casing`. |
-| `Squiz.Classes.SelfMemberReference` | Formatter lowercases and joins `SELF ::` to `self::` | Approximate. Verified on fixture. |
+| `Squiz.Classes.SelfMemberReference` | `prefer-self`; formatter lowercases and joins `SELF ::` to `self::` | Covered. `prefer-self` reports class-name static self references; the formatter handles case and spacing. |
 | `SlevomatCodingStandard.Classes.ModernClassNameReference` | `no-literal-namespace-string` covers string class names only | Partial. `__CLASS__`, `get_class()` and related calls are not covered. |
 | `WebimpressCodingStandard.Formatting.StringClassReference` | `no-literal-namespace-string` | Approximate. Mago flags FQCN-shaped strings without checking that the class exists; PHPCS checks existence via reflection. |
 | `WebimpressCodingStandard.Formatting.DoubleColon` | Formatter | Exact. |
@@ -147,8 +147,8 @@ Status values:
 | `SlevomatCodingStandard.Functions.UnusedInheritedVariablePassedToClosure` | `no-unused-closure-capture` | Exact. |
 | `PEAR.Commenting.InlineComment` | `no-hash-comment`; formatter converts `#` to `//` | Approximate. Hash comments are reported and normalized. |
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
-| `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/allow-only-well-formed-comments` | Covered by the repository extension with a safe autofix. Trailing comments are moved above the code, or merged into an adjacent docblock. Standalone `//` comments adjacent to a docblock are also merged into the docblock. |
-| `Squiz.Commenting.FunctionComment` (most messages excluded) | No dedicated replacement | Gap. `valid-docblock` is disabled because it checks syntax, not the Laminas FunctionComment rules. |
+| `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/allow-only-well-formed-comments` | Covered by the repository extension with a safe autofix. Trailing comments are moved above the code, or merged into an adjacent docblock. Standalone `//` comments adjacent to a docblock are also merged into the docblock. It coexists with `valid-docblock`, which validates the resulting docblock syntax. |
+| `Squiz.Commenting.FunctionComment` (most messages excluded) | `valid-docblock` | Partial. `valid-docblock` is enabled and checks malformed inline docblock syntax such as unclosed `{@see}` tags. It does not cover the Laminas FunctionComment tag and type rules, and it reports at Note level. It overlaps `laminas/allow-only-well-formed-comments` only on docblock text; that rule owns placement and comment merging. |
 | `SlevomatCodingStandard.Classes.PropertyDeclaration` | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`; formatter property spacing and modifier normalization | Covered by the repository extension for declaration rules and the formatter for spacing. |
 | `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`; formatter spacing only | Partial. Missing type hints are covered by the analyzer. Gap remains for useless `@var` annotation detection. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing` | Formatter | Exact. |
