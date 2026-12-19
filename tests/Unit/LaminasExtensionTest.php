@@ -16,7 +16,7 @@ final class LaminasExtensionTest extends TestCase
         self::assertSame('laminas/mago-extension', $extension->identifier);
         self::assertSame('Laminas Mago extension', $extension->name);
         self::assertSame('0.1.0', $extension->version);
-        self::assertCount(15, $extension->linterRules);
+        self::assertCount(16, $extension->linterRules);
         self::assertCount(0, $extension->analyzerPlugins);
         self::assertNull($extension->workerReducer);
     }
