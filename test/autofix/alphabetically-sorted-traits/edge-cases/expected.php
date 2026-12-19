@@ -22,7 +22,7 @@ class SortedInterleavedTraits
 
 class CommentedTraits
 {
-    use TraitA; // trailing z
+    use TraitA;
     // keep me
-    use TraitZ;
+    use TraitZ; // trailing z
 }

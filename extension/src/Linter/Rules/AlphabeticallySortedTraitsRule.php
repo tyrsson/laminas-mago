@@ -123,17 +123,28 @@ final class AlphabeticallySortedTraitsRule implements Rule
                 $uses[$index]['keyword']->span,
             )->withHelp('Sort the trait use statements alphabetically.');
 
-            $sorted = $uses;
+            $sorted   = $uses;
+            $contents = $context->file->contents;
             usort($sorted, fn(array $a, array $b): int => $this->compare($a['name'], $b['name']));
 
             foreach ($uses as $position => $use) {
-                $replacement = $context->file->getText($sorted[$position]['node']);
+                $slotEnd  = strpos($contents, "\n", $use['node']->span->end);
+                $slotEnd  = $slotEnd === false ? strlen($contents) : $slotEnd;
+                $slot     = new Span($use['node']->span->start, $slotEnd);
+                $slotText = substr($contents, $slot->start, $slot->length());
 
-                if ($replacement === $context->file->getText($use['node'])) {
+                $sortedNode = $sorted[$position]['node'];
+                $suffixEnd  = strpos($contents, "\n", $sortedNode->span->end);
+                $suffixEnd  = $suffixEnd === false ? strlen($contents) : $suffixEnd;
+                $replacement =
+                    $context->file->getText($sortedNode)
+                    . substr($contents, $sortedNode->span->end, $suffixEnd - $sortedNode->span->end);
+
+                if ($replacement === $slotText) {
                     continue;
                 }
 
-                $issue = $issue->withEdit(TextEdit::replace($use['node']->span, $replacement));
+                $issue = $issue->withEdit(TextEdit::replace($slot, $replacement));
             }
 
             $context->report($issue);
