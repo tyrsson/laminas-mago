@@ -15,6 +15,7 @@ use Laminas\MagoExtension\Linter\Rules\NoRedundantBreakContinueArgumentRule;
 use Laminas\MagoExtension\Linter\Rules\NoUselessAliasRule;
 use Laminas\MagoExtension\Linter\Rules\NoVarPropertyRule;
 use Laminas\MagoExtension\Linter\Rules\NoWhitespaceInCastRule;
+use Laminas\MagoExtension\Linter\Rules\RequireNullCoalesceOperatorRule;
 use Laminas\MagoExtension\Linter\Rules\ShortListSyntaxRule;
 use Laminas\MagoExtension\Linter\Rules\SingleConstantDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\SinglePropertyDeclarationRule;
@@ -47,6 +48,7 @@ final class LaminasExtension
                 new NoEmptyStatementRule(),
                 new AlphabeticallySortedTraitsRule(),
                 new SingleTraitUseRule(),
+                new RequireNullCoalesceOperatorRule(),
             ],
         );
     }
