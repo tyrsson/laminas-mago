@@ -354,7 +354,33 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
      */
     private function mergeIntoDocblock(string $docblock, string $indent, array $before, array $after): string
     {
-        $lines  = [...$before, ...$this->docblockLines($docblock), ...$after];
+        $existing = $this->docblockLines($docblock);
+        $lines    = [];
+
+        if ($before !== []) {
+            foreach ($before as $line) {
+                $lines[] = $line;
+            }
+
+            if ($existing !== [] || $after !== []) {
+                $lines[] = '';
+            }
+        }
+
+        if ($existing !== []) {
+            foreach ($existing as $line) {
+                $lines[] = $line;
+            }
+
+            if ($after !== []) {
+                $lines[] = '';
+            }
+        }
+
+        foreach ($after as $line) {
+            $lines[] = $line;
+        }
+
         $output = "/**\n";
 
         foreach ($lines as $line) {

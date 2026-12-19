@@ -8,18 +8,21 @@ class WellFormedComments
 {
     /**
      * Property description.
+     *
      * trailing property comment
      */
     public int $value = 1;
 
     /**
      * @var int
+     *
      * trailing one-line docblock comment
      */
     public int $other = 2;
 
     /**
      * Method description.
+     *
      * leading method comment
      */
     public function run(): void
@@ -35,7 +38,9 @@ class WellFormedComments
 
         /**
          * comment before statement docblock
+         *
          * Statement docblock.
+         *
          * comment after statement docblock
          */
         $value = 6;
