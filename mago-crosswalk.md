@@ -138,7 +138,7 @@ Status values:
 | `Generic.Formatting.MultipleStatementAlignment` | Formatter `align-assignment-like = true` | Approximate. Alignment groups can differ, for example around multiline assignments. |
 | `Squiz.WhiteSpace.OperatorSpacing`, `LogicalOperatorSpacing`, `ObjectOperatorSpacing` | Formatter | Exact. |
 | `SlevomatCodingStandard.Operators.DisallowEqualOperators` | `identity-comparison` | Exact. |
-| `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator` | None | Gap. `isset($x) ? $x : $default` is not flagged. |
+| `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator` | Extension rule `laminas/require-null-coalesce-operator` | Covered by the repository extension for `isset` ternaries, null comparison ternaries, yoda comparisons, and cast-wrapped `isset`, with a safe autofix. |
 | `SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator` | `use-compound-assignment` | Exact. |
 | `Squiz.Operators.ValidLogicalOperators` | Extension rule `laminas/no-logical-and-or` | Covered by the repository extension. Reports `and` and `or`; no autofix is provided because `&&` and `||` have different precedence. |
 | `Generic.Formatting.SpaceAfterCast` | Formatter `space-after-cast-unary-prefix-operators = true` | Exact for `(int)$x`. |
@@ -185,8 +185,8 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   multi-constant declarations, the `elseif` keyword, short list syntax, redundant `break 1` or
   `continue 1` arguments, cast internal whitespace, useless import aliases, lowercase native
   function calls, alternative logical operators, empty non-loop control structures,
-  alphabetically sorted trait use statements, and splitting multiple traits imported in one use
-  statement.
+  alphabetically sorted trait use statements, splitting multiple traits imported in one use
+  statement, and replacing `isset` or null comparison ternaries with the null coalesce operator.
 - Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
   enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
 - Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
