@@ -9,7 +9,7 @@ php-version = "8.3.0"
 # See docs/v1/research/mago-crosswalk.md and docs/v1/research/mago-gaps.md.
 
 [source]
-paths = ["src", "examples", "test/Unit", "test/TestAsset", ".mago"]
+paths = ["src", "examples", "test/Unit", ".mago"]
 includes = ["vendor"]
 
 [source.glob]

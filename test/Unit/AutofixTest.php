@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Laminas\MagoExtension\Tests;
+namespace LaminasTest\MagoExtension;
 
-use Laminas\MagoExtension\Tests\TestAsset\MagoTestHelper;
+use LaminasTest\MagoExtension\TestAsset\MagoTestHelper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

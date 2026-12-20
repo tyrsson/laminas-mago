@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Laminas\MagoExtension\Tests\TestAsset;
+namespace LaminasTest\MagoExtension\TestAsset;
 
 use Random\RandomException;
 use RuntimeException;
