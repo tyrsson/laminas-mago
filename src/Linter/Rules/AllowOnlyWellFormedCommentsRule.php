@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
+use Laminas\MagoExtension\Linter\Support\SourceLayout;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
 use Mago\Sdk\Linter\RuleDefinition;
@@ -15,9 +16,8 @@ use Mago\Sdk\Syntax\NodeKind;
 use Mago\Sdk\Syntax\Trivia;
 use Mago\Sdk\Syntax\TriviaKind;
 
-use function array_pop;
 use function array_reverse;
-use function array_shift;
+use function array_slice;
 use function count;
 use function ksort;
 use function ltrim;
@@ -27,8 +27,6 @@ use function str_contains;
 use function str_repeat;
 use function str_starts_with;
 use function strlen;
-use function strpos;
-use function strrpos;
 use function strspn;
 use function substr;
 use function substr_count;
@@ -51,16 +49,26 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
 
     public function lint(LintContext $context): void
     {
-        $contents = $context->file->contents;
-        $comments = [];
+        $trivia = $context->file->getTrivia();
 
-        foreach ($context->file->getTrivia() as $trivia) {
-            $comments[] = [
-                'trivia' => $trivia,
-                'start'  => $trivia->span->start,
-                'end'    => $trivia->span->end,
-                'text'   => substr($contents, $trivia->span->start, $trivia->span->length()),
-                'kind'   => $trivia->kind,
+        if ($trivia === []) {
+            return;
+        }
+
+        $layout        = new SourceLayout($context->file->contents);
+        $contents      = $layout->contents;
+        $comments      = [];
+        $commentStarts = [];
+
+        foreach ($trivia as $item) {
+            $start                 = $item->span->start;
+            $commentStarts[$start] = true;
+            $comments[]            = [
+                'trivia' => $item,
+                'start'  => $start,
+                'end'    => $item->span->end,
+                'text'   => substr($contents, $start, $item->span->length()),
+                'kind'   => $item->kind,
             ];
         }
 
@@ -75,14 +83,14 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 continue;
             }
 
-            $lineStart = $this->lineStart($contents, $comment['start']);
+            $lineStart = $layout->lineStart($comment['start']);
             $prefix    = substr($contents, $lineStart, $comment['start'] - $lineStart);
 
             if (trim($prefix) !== '') {
                 continue;
             }
 
-            $group = $this->docblockGroup($contents, $comments, $docIndex, $handled);
+            $group = $this->docblockGroup($layout, $comments, $commentStarts, $docIndex, $handled);
 
             if ($group === null) {
                 continue;
@@ -93,7 +101,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 $handled[$index] = true;
             }
 
-            $indent = $this->indentationAt($contents, $comment['start']);
+            $indent = $layout->indentationAt($comment['start']);
 
             $before = [];
             foreach ($group['before'] as $index) {
@@ -123,16 +131,16 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 ));
 
             foreach ($standaloneIndices as $index) {
-                $issue = $issue->withEdit($this->deleteStandaloneComment($contents, $comments[$index]));
+                $issue = $issue->withEdit($this->deleteStandaloneComment($layout, $comments[$index]));
             }
 
             if ($group['trailing'] !== []) {
                 $firstTrailing = $comments[$group['trailing'][0]];
                 $lastTrailing  = $comments[$group['trailing'][count($group['trailing']) - 1]];
-                $codeLineStart = $this->lineStart($contents, $firstTrailing['start']);
+                $codeLineStart = $layout->lineStart($firstTrailing['start']);
                 $prefix        = substr($contents, $codeLineStart, $firstTrailing['start'] - $codeLineStart);
                 $codeEnd       = $codeLineStart + strlen(rtrim($prefix, " \t"));
-                $lineEnd       = $this->lineEnd($contents, $lastTrailing['end']);
+                $lineEnd       = $layout->lineEnd($lastTrailing['end']);
 
                 $issue = $issue->withEdit(TextEdit::delete(new Span($codeEnd, $lineEnd)));
             }
@@ -140,20 +148,27 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
             $context->report($issue);
         }
 
-        $this->lintRemainingComments($context, $comments, $handled);
+        $this->lintRemainingComments($context, $layout, $comments, $handled);
     }
 
     /**
      * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @param array<int, true>                                                                    $commentStarts
      * @param array<int, true>                                                                    $handled
      *
      * @return null|array{before: list<int>, after: list<int>, trailing: list<int>}
      */
-    private function docblockGroup(string $contents, array $comments, int $docIndex, array $handled): ?array
-    {
-        $count  = count($comments);
-        $before = [];
-        $anchor = $comments[$docIndex]['start'];
+    private function docblockGroup(
+        SourceLayout $layout,
+        array $comments,
+        array $commentStarts,
+        int $docIndex,
+        array $handled,
+    ): ?array {
+        $contents = $layout->contents;
+        $count    = count($comments);
+        $before   = [];
+        $anchor   = $comments[$docIndex]['start'];
 
         for ($index = $docIndex - 1; $index >= 0; $index--) {
             if (isset($handled[$index])) {
@@ -164,7 +179,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 break;
             }
 
-            if (! $this->isStandaloneComment($contents, $comments[$index]['start'])) {
+            if (! $layout->isStandalone($comments[$index]['start'])) {
                 break;
             }
 
@@ -189,7 +204,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 break;
             }
 
-            if (! $this->isStandaloneComment($contents, $comments[$index]['start'])) {
+            if (! $layout->isStandalone($comments[$index]['start'])) {
                 break;
             }
 
@@ -206,19 +221,10 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
         $nextCode   = $anchor + $whitespace;
         $between    = substr($contents, $anchor, $whitespace);
 
-        if ($nextCode < strlen($contents) && substr_count($between, "\n") <= 1) {
-            $commentStartsHere = false;
-
-            foreach ($comments as $comment) {
-                if ($comment['start'] === $nextCode) {
-                    $commentStartsHere = true;
-                    break;
-                }
-            }
-
-            if (! $commentStartsHere) {
-                $codeLineStart = $this->lineStart($contents, $nextCode);
-                $codeLineEnd   = $this->lineEnd($contents, $nextCode);
+        if ($nextCode < $layout->length && substr_count($between, "\n") <= 1) {
+            if (! isset($commentStarts[$nextCode])) {
+                $codeLineStart = $layout->lineStart($nextCode);
+                $codeLineEnd   = $layout->lineEnd($nextCode);
 
                 for ($index = $docIndex + 1; $index < $count; $index++) {
                     if (isset($handled[$index])) {
@@ -233,7 +239,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                         break;
                     }
 
-                    if ($this->lineStart($contents, $comments[$index]['start']) === $codeLineStart) {
+                    if ($layout->lineStart($comments[$index]['start']) === $codeLineStart) {
                         $trailing[] = $index;
                     }
                 }
@@ -251,9 +257,13 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
      * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
      * @param array<int, true>                                                                    $handled
      */
-    private function lintRemainingComments(LintContext $context, array $comments, array $handled): void
-    {
-        $contents   = $context->file->contents;
+    private function lintRemainingComments(
+        LintContext $context,
+        SourceLayout $layout,
+        array $comments,
+        array $handled,
+    ): void {
+        $contents   = $layout->contents;
         $lineGroups = [];
         $multiline  = [];
 
@@ -267,14 +277,14 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 continue;
             }
 
-            $lineGroups[$this->lineStart($contents, $comment['start'])][] = $index;
+            $lineGroups[$layout->lineStart($comment['start'])][] = $index;
         }
 
         ksort($lineGroups);
 
         foreach ($lineGroups as $lineStart => $indices) {
             $lastEnd  = $comments[$indices[count($indices) - 1]]['end'];
-            $lineEnd  = $this->lineEnd($contents, $lastEnd);
+            $lineEnd  = $layout->lineEnd($lastEnd);
             $lineText = substr($contents, $lineStart, $lineEnd - $lineStart);
             $masked   = $lineText;
 
@@ -315,7 +325,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
 
             if (
                 ! str_starts_with(ltrim($lineText), '<?')
-                && ! $this->precededByDocblock($contents, $comments, $lineStart)
+                && ! $this->precededByDocblock($layout, $comments, $lineStart)
             ) {
                 $indent    = substr($lineText, 0, strspn($lineText, " \t"));
                 $insertion = '';
@@ -335,14 +345,14 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
 
         foreach ($multiline as $index) {
             $comment   = $comments[$index];
-            $lineStart = $this->lineStart($contents, $comment['start']);
+            $lineStart = $layout->lineStart($comment['start']);
             $prefix    = substr($contents, $lineStart, $comment['start'] - $lineStart);
 
             if (trim($prefix) === '') {
                 continue;
             }
 
-            $lineEnd = $this->lineEnd($contents, $comment['end']);
+            $lineEnd = $layout->lineEnd($comment['end']);
             $after   = substr($contents, $comment['end'], $lineEnd - $comment['end']);
 
             if (trim($after) !== '') {
@@ -355,7 +365,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
 
             if (
                 ! str_starts_with(ltrim($lineText), '<?')
-                && ! $this->precededByDocblock($contents, $comments, $lineStart)
+                && ! $this->precededByDocblock($layout, $comments, $lineStart)
             ) {
                 $indent  = substr($lineText, 0, strspn($lineText, " \t"));
                 $codeEnd = $lineStart + strlen(rtrim($prefix, " \t"));
@@ -375,39 +385,42 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
         return trim($between) === '' && substr_count($between, "\n") === 1;
     }
 
-    private function isStandaloneComment(string $contents, int $offset): bool
-    {
-        $lineStart = $this->lineStart($contents, $offset);
-
-        return trim(substr($contents, $lineStart, $offset - $lineStart)) === '';
-    }
-
     /**
      * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
      */
-    private function precededByDocblock(string $contents, array $comments, int $lineStart): bool
+    private function precededByDocblock(SourceLayout $layout, array $comments, int $lineStart): bool
     {
-        $preceding = null;
+        $low    = 0;
+        $high   = count($comments) - 1;
+        $latest = null;
 
-        foreach ($comments as $comment) {
-            if ($comment['end'] > $lineStart) {
+        while ($low <= $high) {
+            $middle = ($low + $high) >> 1;
+
+            if ($comments[$middle]['end'] <= $lineStart) {
+                $latest = $middle;
+                $low    = $middle + 1;
                 continue;
             }
 
-            if (! $this->isStandaloneComment($contents, $comment['start'])) {
-                continue;
-            }
-
-            if (trim(substr($contents, $comment['end'], $lineStart - $comment['end'])) !== '') {
-                continue;
-            }
-
-            if ($preceding === null || $comment['end'] > $preceding['end']) {
-                $preceding = $comment;
-            }
+            $high = $middle - 1;
         }
 
-        return $preceding !== null && $preceding['kind'] === TriviaKind::DocBlockComment;
+        if ($latest === null) {
+            return false;
+        }
+
+        $comment = $comments[$latest];
+
+        if (! $layout->isStandalone($comment['start'])) {
+            return false;
+        }
+
+        if (trim(substr($layout->contents, $comment['end'], $lineStart - $comment['end'])) !== '') {
+            return false;
+        }
+
+        return $comment['kind'] === TriviaKind::DocBlockComment;
     }
 
     /**
@@ -507,55 +520,41 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
             $result[] = rtrim($line);
         }
 
-        while ($result !== [] && $result[0] === '') {
-            array_shift($result);
+        $start = 0;
+        $end   = count($result);
+
+        while ($start < $end && $result[$start] === '') {
+            $start++;
         }
 
-        while ($result !== [] && $result[count($result) - 1] === '') {
-            array_pop($result);
+        while ($end > $start && $result[$end - 1] === '') {
+            $end--;
         }
 
-        return $result;
+        if ($start === 0 && $end === count($result)) {
+            return $result;
+        }
+
+        return array_slice($result, $start, $end - $start);
     }
 
     /**
      * @param array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind} $comment
      */
-    private function deleteStandaloneComment(string $contents, array $comment): TextEdit
+    private function deleteStandaloneComment(SourceLayout $layout, array $comment): TextEdit
     {
-        $lineStart = $this->lineStart($contents, $comment['start']);
-        $lineEnd   = $this->lineEnd($contents, $comment['end']);
+        $contents  = $layout->contents;
+        $lineStart = $layout->lineStart($comment['start']);
+        $lineEnd   = $layout->lineEnd($comment['end']);
         $prefix    = substr($contents, $lineStart, $comment['start'] - $lineStart);
         $suffix    = substr($contents, $comment['end'], $lineEnd - $comment['end']);
 
         if (trim($prefix) === '' && trim($suffix) === '') {
-            $deleteEnd = $lineEnd < strlen($contents) ? $lineEnd + 1 : $lineEnd;
+            $deleteEnd = $lineEnd < $layout->length ? $lineEnd + 1 : $lineEnd;
 
             return TextEdit::delete(new Span($lineStart, $deleteEnd));
         }
 
         return TextEdit::delete($comment['trivia']->span);
-    }
-
-    private function lineStart(string $contents, int $offset): int
-    {
-        $newline = strrpos(substr($contents, 0, $offset), "\n");
-
-        return $newline === false ? 0 : $newline + 1;
-    }
-
-    private function lineEnd(string $contents, int $offset): int
-    {
-        $newline = strpos($contents, "\n", $offset);
-
-        return $newline === false ? strlen($contents) : $newline;
-    }
-
-    private function indentationAt(string $contents, int $offset): string
-    {
-        $lineStart = $this->lineStart($contents, $offset);
-        $prefix    = substr($contents, $lineStart, $offset - $lineStart);
-
-        return substr($prefix, 0, strspn($prefix, " \t"));
     }
 }
