@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
-use Laminas\MagoExtension\Linter\SourceLayout;
+use Laminas\MagoExtension\Linter\Source;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
 use Mago\Sdk\Linter\RuleDefinition;
@@ -131,12 +131,12 @@ final class AlphabeticallySortedTraitsRule implements Rule
 
             $sorted     = $uses;
             $contents   = $context->file->contents;
-            $layout     = new SourceLayout($contents);
+            $source     = new Source($contents);
             $lineStarts = [];
             $sharedLine = false;
 
             foreach ($uses as $use) {
-                $useLineStart = $layout->lineStart($use['node']->span->start);
+                $useLineStart = $source->lineStart($use['node']->span->start);
 
                 if (isset($lineStarts[$useLineStart])) {
                     $sharedLine = true;
@@ -155,12 +155,12 @@ final class AlphabeticallySortedTraitsRule implements Rule
             usort($sorted, fn(array $a, array $b): int => strcasecmp($a['sortKey'], $b['sortKey']));
 
             foreach ($uses as $position => $use) {
-                $slotEnd  = $layout->lineEnd($use['node']->span->end);
+                $slotEnd  = $source->lineEnd($use['node']->span->end);
                 $slot     = new Span($use['node']->span->start, $slotEnd);
                 $slotText = substr($contents, $slot->start, $slot->length());
 
                 $sortedNode = $sorted[$position]['node'];
-                $suffixEnd  = $layout->lineEnd($sortedNode->span->end);
+                $suffixEnd  = $source->lineEnd($sortedNode->span->end);
                 $replacement =
                     $context->file->getText($sortedNode)
                     . substr($contents, $sortedNode->span->end, $suffixEnd - $sortedNode->span->end);
@@ -186,10 +186,10 @@ final class AlphabeticallySortedTraitsRule implements Rule
     private function groupedEdits(LintContext $context, array $uses): ?array
     {
         $contents  = $context->file->contents;
-        $layout    = new SourceLayout($contents);
+        $source    = new Source($contents);
         $trivia    = $context->file->getTrivia();
         $first     = $uses[0];
-        $lineStart = $layout->lineStart($first['node']->span->start);
+        $lineStart = $source->lineStart($first['node']->span->start);
         $prefix    = substr($contents, $lineStart, $first['node']->span->start - $lineStart);
 
         if (trim($prefix) !== '') {
@@ -199,14 +199,14 @@ final class AlphabeticallySortedTraitsRule implements Rule
         $indent = $prefix;
 
         foreach ($uses as $use) {
-            $lineEnd = $layout->lineEnd($use['node']->span->end);
+            $lineEnd = $source->lineEnd($use['node']->span->end);
             $suffix  = substr($contents, $use['node']->span->end, $lineEnd - $use['node']->span->end);
 
             if (trim($suffix) !== '') {
                 return null;
             }
 
-            if ($this->hasLeadingComment($layout, $trivia, $use['node'])) {
+            if ($this->hasLeadingComment($source, $trivia, $use['node'])) {
                 return null;
             }
         }
@@ -231,13 +231,13 @@ final class AlphabeticallySortedTraitsRule implements Rule
 
         for ($index = 1; $index < $count; $index++) {
             $node      = $uses[$index]['node'];
-            $lineStart = $layout->lineStart($node->span->start);
-            $lineEnd   = $layout->lineEnd($node->span->end);
+            $lineStart = $source->lineStart($node->span->start);
+            $lineEnd   = $source->lineEnd($node->span->end);
             $prefix    = substr($contents, $lineStart, $node->span->start - $lineStart);
             $suffix    = substr($contents, $node->span->end, $lineEnd - $node->span->end);
 
             if (trim($prefix) === '' && trim($suffix) === '') {
-                $deleteEnd = $lineEnd < $layout->length ? $lineEnd + 1 : $lineEnd;
+                $deleteEnd = $lineEnd < $source->length ? $lineEnd + 1 : $lineEnd;
                 $edits[]   = TextEdit::delete(new Span($lineStart, $deleteEnd));
                 continue;
             }
@@ -251,9 +251,9 @@ final class AlphabeticallySortedTraitsRule implements Rule
     /**
      * @param list<Trivia> $trivia
      */
-    private function hasLeadingComment(SourceLayout $layout, array $trivia, Node $node): bool
+    private function hasLeadingComment(Source $source, array $trivia, Node $node): bool
     {
-        $lineStart = $layout->lineStart($node->span->start);
+        $lineStart = $source->lineStart($node->span->start);
         $low       = 0;
         $high      = count($trivia) - 1;
         $latest    = null;
@@ -276,11 +276,11 @@ final class AlphabeticallySortedTraitsRule implements Rule
 
         $comment = $trivia[$latest];
 
-        if (! $layout->isStandalone($comment->span->start)) {
+        if (! $source->isStandalone($comment->span->start)) {
             return false;
         }
 
-        $between = substr($layout->contents, $comment->span->end, $lineStart - $comment->span->end);
+        $between = substr($source->contents, $comment->span->end, $lineStart - $comment->span->end);
 
         return trim($between) === '' && substr_count($between, "\n") === 1;
     }
