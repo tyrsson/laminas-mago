@@ -58,7 +58,7 @@ Status values:
 | Method and function call spacing | Formatter | Exact for tested cases. |
 | Control structure braces, spacing, lowercase keywords, `elseif` | `block-statement`, `lowercase-keyword`, formatter; extension rule `laminas/elseif-keyword` | Covered for `else if` by the repository extension. Built-in Mago does not report or rewrite `else if`. |
 | Multiline control conditions and boolean operator placement | `line-before-binary-operator = true`, preserve options | Approximate. Mago places boolean operators at the start of continuation lines. |
-| Switch and case indentation, terminating keyword indentation | Formatter | Exact for indentation. PER-CS 3.1 termination, fall-through comment and no-braces case-body rules are not checked (GAP-18). |
+| Switch and case indentation, terminating keyword indentation | Formatter; extension rule `laminas/switch-case` | Approximate. Formatter handles indentation. The repository extension covers case termination, fall-through comments, and no-braces case bodies. |
 | Operator, ternary, cast and not spacing; operator placement at line start | Formatter options including `line-before-binary-operator = true`, `space-after-cast-unary-prefix-operators = true`, `space-after-logical-not-unary-prefix-operator = true` | Approximate. Cast internal whitespace such as `( int )` is preserved by Mago 1.66.2 (GAP-09). |
 | Closure and anonymous class layout | Formatter closure and class options plus PER-CS inline empty brace options | Partial. Empty closure bodies use inline `{}`; anonymous class with no arguments keeps `new class() {}` instead of omitting `()` (GAP-25). |
 | Enum case declarations use PascalCase and stay on their own line | Extension rule `laminas/enum-case-pascal-case`; formatter for own-line placement | Covered for PascalCase by the repository extension; Mago format already puts cases on separate lines. Mago `constant-name` reports PascalCase enum constants even though PER-CS allows and recommends them (DIFF-12). |
@@ -192,7 +192,8 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
   normalizing trailing and docblock-adjacent comments, docblock annotation groups, and forbidden
   docblock annotations, collapsing one-line property docblocks, requiring PascalCase enum case
-  names, and enforcing canonical PHPDoc and PHPUnit tag case.
+  names, enforcing canonical PHPDoc and PHPUnit tag case, and checking switch case termination,
+  fall-through comments, and braced case bodies.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
 - Mago does not implement the remaining Laminas docblock annotation rules: forbidden comments,
