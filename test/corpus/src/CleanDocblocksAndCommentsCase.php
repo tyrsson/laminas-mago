@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\Corpus;
 
-class CleanAllowOnlyWellFormedCommentsCase
+class CleanDocblocksAndCommentsCase
 {
     /**
      * Property description.
