@@ -19,6 +19,8 @@ use function usort;
 
 /**
  * Normalizes Laminas docblock annotation order and blank-line spacing.
+ *
+ * @type Annotation = array{name: string, start: int, end: int, lines: list<string>}
  */
 final class DocblockNormalizer
 {
@@ -190,7 +192,7 @@ final class DocblockNormalizer
 
     /**
      * @param list<string> $lines
-     * @return list<array{name: string, start: int, end: int, lines: list<string>}>
+     * @return list<Annotation>
      */
     private function parseAnnotations(array $lines): array
     {
@@ -231,7 +233,7 @@ final class DocblockNormalizer
     }
 
     /**
-     * @param list<array{name: string, start: int, end: int, lines: list<string>}> $annotations
+     * @param list<Annotation> $annotations
      * @return list<string>
      */
     private function normalizeAnnotations(array $annotations): array
@@ -343,8 +345,8 @@ final class DocblockNormalizer
     }
 
     /**
-     * @param list<list<int>>                                                       $expectedGroups
-     * @param list<array{name: string, start: int, end: int, lines: list<string>}> $annotations
+     * @param list<list<int>>   $expectedGroups
+     * @param list<Annotation> $annotations
      * @return list<string>
      */
     private function renderAnnotations(array $expectedGroups, array $annotations, bool $reconstruct): array

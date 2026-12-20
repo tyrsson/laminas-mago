@@ -34,6 +34,12 @@ use function substr_count;
 use function substr_replace;
 use function trim;
 
+/**
+ * Enforces Laminas docblock and comment rules.
+ *
+ * @type Comment = array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}
+ * @type CommentGroup = array{before: list<int>, after: list<int>, trailing: list<int>}
+ */
 final class DocblocksAndCommentsRule implements Rule
 {
     private readonly DocblockNormalizer $docblockNormalizer;
@@ -208,7 +214,7 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @param list<Comment> $comments
      * @return array<int, true>
      */
     private function propertyDocblockStarts(LintContext $context, Source $source, array $comments): array
@@ -271,10 +277,10 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
-     * @param array<int, true>                                                                    $commentStarts
-     * @param array<int, true>                                                                    $handled
-     * @return null|array{before: list<int>, after: list<int>, trailing: list<int>}
+     * @param list<Comment>      $comments
+     * @param array<int, true>   $commentStarts
+     * @param array<int, true>   $handled
+     * @return null|CommentGroup
      */
     private function docblockGroup(
         Source $source,
@@ -372,8 +378,8 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
-     * @param array<int, true>                                                                    $handled
+     * @param list<Comment>    $comments
+     * @param array<int, true> $handled
      */
     private function lintRemainingComments(
         LintContext $context,
@@ -504,7 +510,7 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @param list<Comment> $comments
      */
     private function precededByDocblock(Source $source, array $comments, int $lineStart): bool
     {
@@ -645,7 +651,7 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind} $comment
+     * @param Comment $comment
      */
     private function deleteStandaloneComment(Source $source, array $comment): TextEdit
     {

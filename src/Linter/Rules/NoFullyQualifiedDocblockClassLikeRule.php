@@ -35,6 +35,18 @@ use function substr;
 use function trim;
 use function usort;
 
+/**
+ * Disallows fully qualified class-like references in docblock annotations.
+ *
+ * @import-type Reference from DocblockFqcnScanner
+ * @type ImportItem = array{canonical: string, reference: string}
+ * @type UseParse = array{items: list<ImportItem>, isClassUse: bool}
+ * @type DefinedClass = array{canonical: string, context: int}
+ * @type DefinedClasses = array<string, list<DefinedClass>>
+ * @type NamespaceContext = array{name: string, start: int, end: int, node: ?Node, imports: array<string, string>, references: array<string, string>, classUseNodes: list<Node>, allUseNodes: list<Node>, codeIdentifiers: array<string, true>, newImports: array<string, string>, newImportReferences: array<string, string>}
+ * @type FileContext = array{contexts: array<int, NamespaceContext>, definedClasses: DefinedClasses}
+ * @type IssueData = array{message: string, span: Span, help: string, edits: list<TextEdit>, context: int, fixable: bool}
+ */
 final class NoFullyQualifiedDocblockClassLikeRule implements Rule
 {
     private readonly DocblockFqcnScanner $scanner;
@@ -146,22 +158,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @return array{
-     *     contexts: array<int, array{
-     *         name: string,
-     *         start: int,
-     *         end: int,
-     *         node: ?Node,
-     *         imports: array<string, string>,
-     *         references: array<string, string>,
-     *         classUseNodes: list<Node>,
-     *         allUseNodes: list<Node>,
-     *         codeIdentifiers: array<string, true>,
-     *         newImports: array<string, string>,
-     *         newImportReferences: array<string, string>
-     *     }>,
-     *     definedClasses: array<string, list<array{canonical: string, context: int}>>
-     * }
+     * @return FileContext
      */
     private function fileContext(LintContext $context): array
     {
@@ -311,19 +308,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @return array{
-     *     name: string,
-     *     start: int,
-     *     end: int,
-     *     node: ?Node,
-     *     imports: array<string, string>,
-     *     references: array<string, string>,
-     *     classUseNodes: list<Node>,
-     *     allUseNodes: list<Node>,
-     *     codeIdentifiers: array<string, true>,
-     *     newImports: array<string, string>,
-     *     newImportReferences: array<string, string>
-     * }
+     * @return NamespaceContext
      */
     private function newNamespaceContext(string $name, int $start, int $end, ?Node $node): array
     {
@@ -343,7 +328,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @param array<int, array{name: string, start: int, end: int, node: ?Node, imports: array<string, string>, references: array<string, string>, classUseNodes: list<Node>, allUseNodes: list<Node>, codeIdentifiers: array<string, true>, newImports: array<string, string>, newImportReferences: array<string, string>}> $contexts
+     * @param array<int, NamespaceContext> $contexts
      */
     private function contextIndexAt(array $contexts, int $offset): ?int
     {
@@ -361,7 +346,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @return array{items: list<array{canonical: string, reference: string}>, isClassUse: bool}
+     * @return UseParse
      */
     private function parseUse(SourceFile $file, Node $useNode): array
     {
@@ -413,7 +398,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @return list<array{canonical: string, reference: string}>
+     * @return list<ImportItem>
      */
     private function useItems(SourceFile $file, Node $list, string $prefix): array
     {
@@ -502,10 +487,10 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @param array{name: string, start: int, end: int, node: ?Node, imports: array<string, string>, references: array<string, string>, classUseNodes: list<Node>, allUseNodes: list<Node>, codeIdentifiers: array<string, true>, newImports: array<string, string>, newImportReferences: array<string, string>} $namespaceContext
-     * @param array<string, list<array{canonical: string, context: int}>> $definedClasses
-     * @param array{start: int, end: int, name: string} $reference
-     * @param list<array{message: string, span: Span, help: string, edits: list<TextEdit>, context: int, fixable: bool}> $issues
+     * @param NamespaceContext $namespaceContext
+     * @param DefinedClasses $definedClasses
+     * @param Reference $reference
+     * @param list<IssueData> $issues
      */
     private function checkReference(
         SourceFile $file,
@@ -647,7 +632,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @param array{name: string, start: int, end: int, node: ?Node, imports: array<string, string>, references: array<string, string>, classUseNodes: list<Node>, allUseNodes: list<Node>, codeIdentifiers: array<string, true>, newImports: array<string, string>, newImportReferences: array<string, string>} $namespaceContext
+     * @param NamespaceContext $namespaceContext
      */
     private function importInsertionEdit(
         SourceFile $file,
@@ -702,7 +687,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     }
 
     /**
-     * @param array{name: string, start: int, end: int, node: ?Node, imports: array<string, string>, references: array<string, string>, classUseNodes: list<Node>, allUseNodes: list<Node>, codeIdentifiers: array<string, true>, newImports: array<string, string>, newImportReferences: array<string, string>} $namespaceContext
+     * @param NamespaceContext $namespaceContext
      */
     private function headerAnchorEnd(SourceFile $file, array $namespaceContext): ?int
     {

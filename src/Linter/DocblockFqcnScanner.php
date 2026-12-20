@@ -12,6 +12,11 @@ use function strspn;
 use function strtolower;
 use function substr;
 
+/**
+ * Scans docblock type expressions for fully qualified class-like references.
+ *
+ * @type Reference = array{start: int, end: int, name: string}
+ */
 final class DocblockFqcnScanner
 {
     private readonly DocblockLines $docblockLines;
@@ -22,7 +27,7 @@ final class DocblockFqcnScanner
     }
 
     /**
-     * @return list<array{start: int, end: int, name: string}>
+     * @return list<Reference>
      */
     public function scan(string $docblock, int $baseOffset): array
     {
@@ -259,8 +264,8 @@ final class DocblockFqcnScanner
     }
 
     /**
-     * @param list<array{start: int, end: int, name: string}> $references
-     * @param list<int>|null $offsetMap
+     * @param list<Reference> $references
+     * @param list<int>|null  $offsetMap
      */
     private function scanFqcnRange(
         string $content,
