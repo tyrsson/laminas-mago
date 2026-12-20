@@ -34,6 +34,7 @@ pairs exercised against the shipped root `mago.toml` by `test/Unit/FormatTest.ph
 | `laminas/single-property-declaration` | `PER-CS 3 sections 4.3 and 4.4`; `PSR2.Classes.PropertyDeclaration` | `test/corpus/src/Declarations.php` | none |
 | `laminas/single-trait-use` | `PSR12.Traits.UseDeclaration` (`MultipleImport`) | `test/corpus/src/SingleTraitUseCase.php` | `test/autofix/single-trait-use` |
 | `laminas/switch-case` | `PER-CS 3.1 section 5.2`; `PSR2.ControlStructures.SwitchDeclaration` | `test/corpus/src/SwitchCaseCase.php` | none |
+| `laminas/closing-brace` | `PSR12.Classes.ClosingBrace` | `test/corpus/src/ClosingBraceCase.php` | none |
 
 ## Analyzer plugin coverage
 
