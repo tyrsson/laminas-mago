@@ -6,6 +6,7 @@ namespace Laminas\MagoExtension;
 
 use Laminas\MagoExtension\Analyzer\RedundantDocblockAnnotationPlugin;
 use Laminas\MagoExtension\Linter\Rules\AlphabeticallySortedTraitsRule;
+use Laminas\MagoExtension\Linter\Rules\AnonymousClassParenthesesRule;
 use Laminas\MagoExtension\Linter\Rules\ClosingBraceRule;
 use Laminas\MagoExtension\Linter\Rules\DocblocksAndCommentsRule;
 use Laminas\MagoExtension\Linter\Rules\DocblockTagCaseRule;
@@ -66,6 +67,7 @@ final class LaminasExtension
                 new SwitchCaseRule(),
                 new ClosingBraceRule(),
                 new ForbiddenCommentsRule(),
+                new AnonymousClassParenthesesRule(),
             ],
             analyzerPlugins: [
                 new RedundantDocblockAnnotationPlugin(),
