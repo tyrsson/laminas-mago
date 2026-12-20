@@ -94,7 +94,7 @@ always-break-named-arguments-list = false
 align-named-arguments = false
 
 [linter]
-minimum-fail-level = "Note"
+minimum-fail-level = "Help"
 integrations = ["laminas"]
 
 [linter.rules]
@@ -109,7 +109,7 @@ require-namespace = { enabled = true }
 no-side-effects-with-declarations = { enabled = true }
 
 # Arrays.
-array-style = { enabled = true, style = "short" }
+array-style = { enabled = true, level = "help", style = "short" }
 
 # Naming.
 class-name = { enabled = true, psr = true }
@@ -132,16 +132,16 @@ explicit-nullable-param = { enabled = true }
 optional-param-order = { enabled = true }
 no-short-opening-tag = { enabled = true }
 no-closing-tag = { enabled = true }
-invalid-open-tag = { enabled = true }
+invalid-open-tag = { enabled = true, level = "help" }
 no-inline = { enabled = true }
 no-global = { enabled = true }
-no-goto = { enabled = true }
+no-goto = { enabled = true, level = "help" }
 no-shell-execute-string = { enabled = true }
 no-null-property-init = { enabled = true }
-no-empty-loop = { enabled = true }
+no-empty-loop = { enabled = true, level = "help" }
 no-noop = { enabled = true }
 no-unused-closure-capture = { enabled = true }
-block-statement = { enabled = true }
+block-statement = { enabled = true, level = "help" }
 switch-continue-to-break = { enabled = true }
 
 # Expressions and values.
@@ -155,10 +155,10 @@ no-literal-namespace-string = { enabled = true }
 prefer-self = { enabled = true }
 
 # Comments and whitespace.
-no-empty-comment = { enabled = true }
+no-empty-comment = { enabled = true, level = "help" }
 no-hash-comment = { enabled = true }
-no-trailing-space = { enabled = true }
-valid-docblock = { enabled = true }
+no-trailing-space = { enabled = true, level = "help" }
+valid-docblock = { enabled = true, level = "help" }
 
 # Generic.PHP.ForbiddenFunctions and Generic.PHP.SAPIUsage from the Laminas ruleset.
 disallowed-functions = { enabled = true, functions = [
