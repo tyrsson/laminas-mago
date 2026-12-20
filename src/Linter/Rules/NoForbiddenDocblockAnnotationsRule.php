@@ -21,6 +21,13 @@ use function strlen;
 use function substr;
 use function trim;
 
+/**
+ * Disallows forbidden PHPDoc and PHPUnit docblock annotations.
+ *
+ * @import-type ParsedLine from DocblockLines
+ * @type Line = array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}
+ * @type Annotation = array{name: string, tagStart: int, startLine: int, endLine: int}
+ */
 final class NoForbiddenDocblockAnnotationsRule implements Rule
 {
     private readonly DocblockLines $docblockLines;
@@ -105,8 +112,8 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, contentStart: int, content: string}> $lines
-     * @return list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}>
+     * @param list<ParsedLine> $lines
+     * @return list<Line>
      */
     private function withTags(array $lines): array
     {
@@ -136,8 +143,8 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}> $lines
-     * @return list<array{name: string, tagStart: int, startLine: int, endLine: int}>
+     * @param list<Line> $lines
+     * @return list<Annotation>
      */
     private function annotations(array $lines): array
     {
@@ -177,8 +184,8 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}> $lines
-     * @param list<array{name: string, tagStart: int, startLine: int, endLine: int}>                        $forbidden
+     * @param list<Line>       $lines
+     * @param list<Annotation> $forbidden
      * @return array<int, list<TextEdit>>
      */
     private function edits(Source $source, int $base, int $length, array $lines, array $forbidden): array
@@ -323,8 +330,8 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}> $lines
-     * @param list<array{name: string, tagStart: int, startLine: int, endLine: int}>                        $forbidden
+     * @param list<Line>       $lines
+     * @param list<Annotation> $forbidden
      * @return array<int, list<TextEdit>>
      */
     private function wholeDocblockEdits(

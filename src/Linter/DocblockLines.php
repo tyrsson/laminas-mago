@@ -12,12 +12,18 @@ use function strlen;
 use function strspn;
 use function substr;
 
+/**
+ * Parses docblocks into normalized content lines and annotation names.
+ *
+ * @type AnnotationName = array{name: string, length: int}
+ * @type ParsedLine = array{lineStart: int, next: int, contentStart: int, content: string}
+ */
 final class DocblockLines
 {
     private const string ANNOTATION_PATTERN = '/^@[A-Za-z_\\\\][A-Za-z0-9_\\\\:-]*/';
 
     /**
-     * @return array{name: string, length: int}|null
+     * @return AnnotationName|null
      */
     public static function annotationName(string $content): ?array
     {
@@ -38,7 +44,7 @@ final class DocblockLines
     }
 
     /**
-     * @return list<array{lineStart: int, next: int, contentStart: int, content: string}>
+     * @return list<ParsedLine>
      */
     public function parse(string $docblock, int $baseOffset = 0): array
     {
