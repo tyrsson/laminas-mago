@@ -11,7 +11,6 @@ use function rtrim;
 use function str_ends_with;
 use function str_starts_with;
 use function strlen;
-use function strpos;
 use function strspn;
 use function strtolower;
 use function substr;
@@ -130,15 +129,15 @@ final class DocblockFqcnScanner
      */
     private function lines(string $docblock, int $baseOffset): array
     {
-        $length = strlen($docblock);
-        $lines  = [];
-        $offset = 0;
-        $index  = 0;
+        $source    = new Source($docblock);
+        $length    = $source->length;
+        $lines     = [];
+        $lineStart = 0;
+        $index     = 0;
 
-        while (true) {
-            $newline    = strpos($docblock, "\n", $offset);
-            $lineEnd    = $newline === false ? $length : $newline;
-            $rawLine    = substr($docblock, $offset, $lineEnd - $offset);
+        while ($lineStart < $length) {
+            $lineEnd    = $source->lineEnd($lineStart);
+            $rawLine    = substr($docblock, $lineStart, $lineEnd - $lineStart);
             $rawLine    = rtrim($rawLine, "\r");
             $innerStart = 0;
 
@@ -169,15 +168,15 @@ final class DocblockFqcnScanner
             if ($content !== '') {
                 $lines[] = [
                     'content' => $content,
-                    'offset'  => $baseOffset + $offset + $innerStart + $contentAt,
+                    'offset'  => $baseOffset + $lineStart + $innerStart + $contentAt,
                 ];
             }
 
-            if ($newline === false) {
+            if ($lineEnd >= $length) {
                 break;
             }
 
-            $offset = $newline + 1;
+            $lineStart = $lineEnd + 1;
             $index++;
         }
 
