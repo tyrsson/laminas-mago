@@ -180,7 +180,6 @@ final class AlphabeticallySortedTraitsRule implements Rule
 
     /**
      * @param list<array{name: string, sortKey: string, keyword: Node, node: Node, member: int}> $uses
-     *
      * @return list<TextEdit>|null
      */
     private function groupedEdits(LintContext $context, array $uses): ?array

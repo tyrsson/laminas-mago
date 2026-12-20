@@ -78,9 +78,7 @@ final class MagoTestHelper
 
     /**
      * @param list<string> $arguments
-     *
      * @return array{int, string}
-     *
      * @throws RuntimeException
      */
     public static function run(array $arguments): array
