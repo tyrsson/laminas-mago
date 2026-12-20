@@ -26,6 +26,7 @@ use Laminas\MagoExtension\Linter\Rules\ShortListSyntaxRule;
 use Laminas\MagoExtension\Linter\Rules\SingleConstantDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\SinglePropertyDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\SingleTraitUseRule;
+use Laminas\MagoExtension\Linter\Rules\SwitchCaseRule;
 use Mago\Sdk\Extension;
 
 final class LaminasExtension
@@ -60,6 +61,7 @@ final class LaminasExtension
                 new DocblockTagCaseRule(),
                 new NoForbiddenDocblockAnnotationsRule(),
                 new NoFullyQualifiedDocblockClassLikeRule(),
+                new SwitchCaseRule(),
             ],
             analyzerPlugins: [
                 new RedundantDocblockAnnotationPlugin(),
