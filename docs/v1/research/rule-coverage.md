@@ -32,3 +32,14 @@ pairs exercised against the shipped root `mago.toml` by `test/Unit/FormatTest.ph
 | `laminas/single-constant-declaration` | `PER-CS 3 sections 4.3 and 4.4`; Laminas one-constant-per-declaration | `test/corpus/src/Declarations.php` | none |
 | `laminas/single-property-declaration` | `PER-CS 3 sections 4.3 and 4.4`; `PSR2.Classes.PropertyDeclaration` | `test/corpus/src/Declarations.php` | none |
 | `laminas/single-trait-use` | `PSR12.Traits.UseDeclaration` (`MultipleImport`) | `test/corpus/src/SingleTraitUseCase.php` | `test/autofix/single-trait-use` |
+
+## Analyzer plugin coverage
+
+The extension also ships the analyzer plugin `laminas`, implemented by
+`Laminas\MagoExtension\Analyzer\RedundantDocblockAnnotationPlugin`. Analyzer plugin issue codes are
+prefixed with the plugin identifier. The fixtures in `test/analyzer` are exercised by
+`test/Unit/RedundantDocblockAnnotationTest.php`.
+
+| Analyzer issue code | Laminas / PHPCS standard reference | Fixtures and tests |
+| --- | --- | --- |
+| `laminas/redundant-docblock-annotation` | `SlevomatCodingStandard.TypeHints.ParameterTypeHint`, `ReturnTypeHint`, `PropertyTypeHint` (`UselessAnnotation`) | `test/analyzer/redundant-docblock-annotation.php`, `test/analyzer/clean-docblocks.php`, `test/Unit/RedundantDocblockAnnotationTest.php` |
