@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Tests;
 
-use Laminas\MagoExtension\Tests\Support\MagoTestHelper;
+use Laminas\MagoExtension\Tests\TestAsset\MagoTestHelper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
