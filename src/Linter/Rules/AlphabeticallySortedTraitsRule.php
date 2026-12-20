@@ -23,6 +23,7 @@ use function strlen;
 use function strpos;
 use function strrpos;
 use function substr;
+use function substr_count;
 use function trim;
 use function usort;
 
@@ -123,8 +124,29 @@ final class AlphabeticallySortedTraitsRule implements Rule
                 $uses[$index]['keyword']->span,
             )->withHelp('Sort the trait use statements alphabetically.');
 
-            $sorted   = $uses;
-            $contents = $context->file->contents;
+            $sorted     = $uses;
+            $contents   = $context->file->contents;
+            $lineStarts = [];
+            $sharedLine = false;
+
+            foreach ($uses as $use) {
+                $useLineStart = strrpos(substr($contents, 0, $use['node']->span->start), "\n");
+                $useLineStart = $useLineStart === false ? 0 : $useLineStart + 1;
+
+                if (isset($lineStarts[$useLineStart])) {
+                    $sharedLine = true;
+                    break;
+                }
+
+                $lineStarts[$useLineStart] = true;
+            }
+
+            if ($sharedLine) {
+                $context->report($issue);
+
+                return;
+            }
+
             usort($sorted, fn(array $a, array $b): int => $this->compare($a['name'], $b['name']));
 
             foreach ($uses as $position => $use) {
@@ -180,6 +202,10 @@ final class AlphabeticallySortedTraitsRule implements Rule
             if (trim($suffix) !== '') {
                 return null;
             }
+
+            if ($this->hasLeadingComment($context, $use['node'])) {
+                return null;
+            }
         }
 
         $sorted = $uses;
@@ -219,6 +245,34 @@ final class AlphabeticallySortedTraitsRule implements Rule
         }
 
         return $edits;
+    }
+
+    private function hasLeadingComment(LintContext $context, Node $node): bool
+    {
+        $contents  = $context->file->contents;
+        $lineStart = strrpos(substr($contents, 0, $node->span->start), "\n");
+        $lineStart = $lineStart === false ? 0 : $lineStart + 1;
+
+        foreach ($context->file->getTrivia() as $trivia) {
+            if ($trivia->span->end > $lineStart) {
+                continue;
+            }
+
+            $commentLineStart = strrpos(substr($contents, 0, $trivia->span->start), "\n");
+            $commentLineStart = $commentLineStart === false ? 0 : $commentLineStart + 1;
+
+            if (trim(substr($contents, $commentLineStart, $trivia->span->start - $commentLineStart)) !== '') {
+                continue;
+            }
+
+            $between = substr($contents, $trivia->span->end, $lineStart - $trivia->span->end);
+
+            if (trim($between) === '' && substr_count($between, "\n") === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function compare(string $a, string $b): int
