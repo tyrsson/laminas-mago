@@ -6,6 +6,7 @@ namespace Laminas\MagoExtension;
 
 use Laminas\MagoExtension\Linter\Rules\AllowOnlyWellFormedCommentsRule;
 use Laminas\MagoExtension\Linter\Rules\AlphabeticallySortedTraitsRule;
+use Laminas\MagoExtension\Linter\Rules\DocblockTagCaseRule;
 use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\EnumCasePascalCaseRule;
 use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
@@ -53,6 +54,7 @@ final class LaminasExtension
                 new RequireNullCoalesceOperatorRule(),
                 new AllowOnlyWellFormedCommentsRule(),
                 new EnumCasePascalCaseRule(),
+                new DocblockTagCaseRule(),
             ],
         );
     }
