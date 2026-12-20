@@ -148,7 +148,7 @@ Status values:
 | `PEAR.Commenting.InlineComment` | `no-hash-comment`, `no-hash-emoji`; formatter converts `#` to `//` | Approximate. Hash and emoji-hash comments are reported, and hash comments are normalized. |
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
 | `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Trailing comments are moved above the code, or merged into an adjacent docblock. Standalone `//` comments adjacent to a docblock are also merged into the docblock. It coexists with `valid-docblock`, which validates the resulting docblock syntax. |
-| `Squiz.Commenting.FunctionComment` (most messages excluded) | `valid-docblock` | Partial. `valid-docblock` is enabled and checks malformed inline docblock syntax such as unclosed `{@see}` tags. It does not cover the Laminas FunctionComment tag and type rules, and it reports at Note level. It overlaps `laminas/docblocks-and-comments` only on docblock text; that rule owns placement, comment merging and annotation group normalization. |
+| `Squiz.Commenting.FunctionComment` (most messages excluded) | `valid-docblock` | Partial. `valid-docblock` is enabled and checks malformed inline docblock syntax such as unclosed `{@see}` tags. It does not cover the Laminas FunctionComment tag and type rules, and it reports at Note level. It overlaps `laminas/docblocks-and-comments` only on docblock text; that rule owns placement, comment merging, annotation group normalization and one-line property docblocks. |
 | `SlevomatCodingStandard.Classes.PropertyDeclaration` | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`; formatter property spacing and modifier normalization | Covered by the repository extension for declaration rules and the formatter for spacing. |
 | `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`, `docblock-type-mismatch`; formatter spacing | Partial. Missing type hints and docblock type mismatches are covered by the analyzer. Gap remains for useless property `@var` annotation detection (GAP-15); `redundant-docblock-type` covers inline `@var` assertions only. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing` | Formatter | Exact. |
@@ -160,7 +160,7 @@ Status values:
 | `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | Extension rule `laminas/no-forbidden-docblock-annotations` | Covered by the repository extension with a safe autofix. Reports the Laminas forbidden PHPDoc and PHPUnit annotations, removes them, and removes docblocks left empty by the removal. |
 | `SlevomatCodingStandard.Commenting.ForbiddenComments` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | None | Gap. |
-| `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | None | Gap. Multi-line `@var` property comments are not collapsed. |
+| `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Collapses multi-line property docblocks whose only content is one annotation line, skips descriptions and compound docblocks, and leaves constants, methods, and local variables alone. |
 | `WebimpressCodingStandard.Commenting.TagCase` | Extension rule `laminas/docblock-tag-case` | Covered by the repository extension with a safe autofix for PHPDoc and PHPUnit tag case. |
 | `WebimpressCodingStandard.Commenting.Placement` | Formatter adds spacing before inline comments and normalizes simple comment placement | Partial. Verified space before a trailing comment is added; full placement cases are not enforced. |
 | `WebimpressCodingStandard.Commenting.NoInlineCommentAfterCurlyClose` | None | Gap. |
@@ -189,12 +189,12 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   grouped and alphabetically sorted trait use statements, splitting multiple traits imported in one use
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
   normalizing trailing and docblock-adjacent comments, docblock annotation groups, and forbidden
-  docblock annotations, requiring PascalCase enum case names, and enforcing canonical PHPDoc and
-  PHPUnit tag case.
+  docblock annotations, collapsing one-line property docblocks, requiring PascalCase enum case
+  names, and enforcing canonical PHPDoc and PHPUnit tag case.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
 - Mago does not implement the remaining Laminas docblock annotation rules: forbidden comments,
-  one-line property docblocks, inline docblock declarations and useless type tags.
+  inline docblock declarations and useless type tags.
 - `check-throws` was enabled because `check-dead-catch` does not report dead catches without it. It
   also reports undocumented thrown types, which is stricter than the PHPCS configuration. The
   `find-unused-definitions` and `memoize-properties` analyzer defaults were disabled to avoid unrelated
