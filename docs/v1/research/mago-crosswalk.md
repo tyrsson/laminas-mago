@@ -161,7 +161,7 @@ Status values:
 | `SlevomatCodingStandard.Commenting.ForbiddenComments` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | None | Gap. Multi-line `@var` property comments are not collapsed. |
-| `WebimpressCodingStandard.Commenting.TagCase` | None | Gap. `@Param` and `@INHERITDOC` are preserved. |
+| `WebimpressCodingStandard.Commenting.TagCase` | Extension rule `laminas/docblock-tag-case` | Covered by the repository extension with a safe autofix for PHPDoc and PHPUnit tag case. |
 | `WebimpressCodingStandard.Commenting.Placement` | Formatter adds spacing before inline comments and normalizes simple comment placement | Partial. Verified space before a trailing comment is added; full placement cases are not enforced. |
 | `WebimpressCodingStandard.Commenting.NoInlineCommentAfterCurlyClose` | None | Gap. |
 | `WebimpressCodingStandard.Formatting.Heredoc` | Formatter removes whitespace after `<<<` and indents the body | Not a gap under PER-CS 3 / Laminas 4. PR #93 drops the uppercase heredoc label rule; PER-CS 3 section 10 only requires correct start-line placement and indentation. |
@@ -188,11 +188,12 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   function calls, alternative logical operators, empty non-loop control structures,
   grouped and alphabetically sorted trait use statements, splitting multiple traits imported in one use
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
-  normalizing trailing and docblock-adjacent comments, and requiring PascalCase enum case names.
+  normalizing trailing and docblock-adjacent comments, requiring PascalCase enum case names, and
+  enforcing canonical PHPDoc and PHPUnit tag case.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
-- Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
-  comments, tag case, one-line property docblocks, inline docblock declarations and useless type tags.
+- Mago does not implement the remaining Laminas docblock annotation rules: group spacing, forbidden
+  tags and comments, one-line property docblocks, inline docblock declarations and useless type tags.
 - `check-throws` was enabled because `check-dead-catch` does not report dead catches without it. It
   also reports undocumented thrown types, which is stricter than the PHPCS configuration. The
   `find-unused-definitions` and `memoize-properties` analyzer defaults were disabled to avoid unrelated
