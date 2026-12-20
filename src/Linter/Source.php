@@ -12,9 +12,9 @@ use function substr;
 use function trim;
 
 /**
- * Precomputed line boundaries for one source file.
+ * Source text with precomputed line boundaries.
  */
-final class SourceLayout
+final class Source
 {
     public readonly int $length;
 

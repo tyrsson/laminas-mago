@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace LaminasTest\MagoExtension;
 
-use Laminas\MagoExtension\Linter\SourceLayout;
+use Laminas\MagoExtension\Linter\Source;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 use function strpos;
 
-final class SourceLayoutTest extends TestCase
+final class SourceTest extends TestCase
 {
     /**
      * @return iterable<string, array{string, int, int, int}>
@@ -32,16 +32,16 @@ final class SourceLayoutTest extends TestCase
     #[DataProvider('provideLineQueries')]
     public function testLineBoundaries(string $contents, int $offset, int $expectedStart, int $expectedEnd): void
     {
-        $layout = new SourceLayout($contents);
+        $source = new Source($contents);
 
-        self::assertSame($expectedStart, $layout->lineStart($offset));
-        self::assertSame($expectedEnd, $layout->lineEnd($offset));
+        self::assertSame($expectedStart, $source->lineStart($offset));
+        self::assertSame($expectedEnd, $source->lineEnd($offset));
     }
 
     public function testStandaloneAndIndentation(): void
     {
         $contents = "    /**\n     * Summary.\n     */\n    \$value = 1; // trailing\n";
-        $layout   = new SourceLayout($contents);
+        $source   = new Source($contents);
 
         $docblock = 4;
         $trailing = strpos($contents, '// trailing');
@@ -50,8 +50,8 @@ final class SourceLayoutTest extends TestCase
             throw new RuntimeException('Unable to locate trailing comment in source fixture.');
         }
 
-        self::assertTrue($layout->isStandalone($docblock));
-        self::assertSame('    ', $layout->indentationAt($docblock));
-        self::assertFalse($layout->isStandalone($trailing));
+        self::assertTrue($source->isStandalone($docblock));
+        self::assertSame('    ', $source->indentationAt($docblock));
+        self::assertFalse($source->isStandalone($trailing));
     }
 }
