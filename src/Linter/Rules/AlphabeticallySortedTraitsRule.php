@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
-use Laminas\MagoExtension\Linter\Support\SourceLayout;
+use Laminas\MagoExtension\Linter\SourceLayout;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
 use Mago\Sdk\Linter\RuleDefinition;

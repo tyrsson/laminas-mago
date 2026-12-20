@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Laminas\MagoExtension\Linter\Support;
+namespace Laminas\MagoExtension\Linter;
 
 use function count;
 use function strlen;
