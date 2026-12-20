@@ -37,6 +37,7 @@ pairs exercised against the shipped root `mago.toml` by `test/Unit/FormatTest.ph
 | `laminas/closing-brace` | `PSR12.Classes.ClosingBrace` | `test/corpus/src/ClosingBraceCase.php` | none |
 | `laminas/forbidden-comments` | `SlevomatCodingStandard.Commenting.ForbiddenComments` | `test/corpus/src/ForbiddenCommentsCase.php` | none |
 | `laminas/anonymous-class-parentheses` | PER-CS 3 section 8; Laminas 4 guide | `test/corpus/src/AnonymousClassParenthesesCase.php` | `test/autofix/anonymous-class-parentheses` |
+| `laminas/inline-doc-comment-declaration` | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | `test/corpus/src/InlineDocCommentDeclarationCase.php` | `test/autofix/inline-doc-comment-declaration` |
 
 ## Analyzer plugin coverage
 
