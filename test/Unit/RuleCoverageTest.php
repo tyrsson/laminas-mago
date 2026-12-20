@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Laminas\MagoExtension\Tests;
+namespace LaminasTest\MagoExtension;
 
 use Laminas\MagoExtension\LaminasExtension;
 use PHPUnit\Framework\TestCase;
