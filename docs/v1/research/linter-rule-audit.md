@@ -8,7 +8,7 @@ Laminas 4 coding guide. Mago 1.66.2 contains 194 linter rules; the shipping conf
 
 | Mago rule | Level | Decision | Reason |
 | --- | --- | --- | --- |
-| `valid-docblock` | Help | Enabled | Checks malformed docblock syntax such as unclosed inline tags. It overlaps `laminas/docblocks-and-comments` only on docblock text; the extension rule owns placement and merging, while `valid-docblock` owns syntax validation. The default Note level is promoted to Help so malformed docblocks gate the run. |
+| `valid-docblock` | Help | Enabled | Checks malformed docblock syntax such as unclosed inline tags. It overlaps `laminas/docblocks-and-comments` only on docblock text; the extension rule owns placement, merging and annotation group normalization, while `valid-docblock` owns syntax validation. The default Note level is promoted to Help so malformed docblocks gate the run. |
 | `prefer-self` | Help | Enabled | Covers the class-name-to-`self::` part of `Squiz.Classes.SelfMemberReference`. Formatter rules cover the `SELF ::` case and spacing. |
 | `no-noop` | Help | Enabled | Covers `WebimpressCodingStandard.PHP.RedundantSemicolon`, including duplicate semicolons and semicolons after scopes. The formatter also removes duplicate semicolons. |
 
