@@ -20,9 +20,8 @@ docblock, while `valid-docblock` continues to report the unclosed inline tag in 
 docblock. The extension rule is clean after the fix, and `valid-docblock` has no autofix that
 competes with the docblock edit.
 
-`valid-docblock` reports at Note level. It is enabled in the configuration, but with
-`minimum-fail-level = "Help"` it reports without failing the run until the threshold proposal is
-decided.
+`valid-docblock` reports at Note level. It is enabled in the configuration, and because
+`minimum-fail-level = "Note"` is the lowest level, it fails the run when it reports.
 
 ## Disabled candidates reviewed
 

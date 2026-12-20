@@ -29,12 +29,13 @@ A rule is only listed as a gap after checking every Mago tool surface:
 - `mago format --check` and `format --dry-run`
 - `mago fix` at the safe level only
 
-Every check must run with a minimum failure level of `Help`. Mago reports lower-level findings
-without failing when its default `Error` threshold is active, so a gap can look covered while CI
-stays green. `mago.toml` sets `minimum-fail-level = "Help"` for the linter, analyzer and guard.
-The `webware-tools/mago.toml` guard section does not set a level, so verification runs against that
-file must pass `--minimum-fail-level=help` to the guard command. The CLI flag value is lowercase
-while the config value is `Help`.
+Every check must run with a minimum failure level that fails on the findings being verified. Mago
+reports lower-level findings without failing when its default `Error` threshold is active, so a gap
+can look covered while CI stays green. `mago.toml` sets `minimum-fail-level = "Note"` for the
+linter, the lowest level, so every linter finding fails the run. The analyzer and guard use
+`minimum-fail-level = "Help"`. The `webware-tools/mago.toml` guard section does not set a level, so
+verification runs against that file must pass `--minimum-fail-level=help` to the guard command. The
+CLI flag value is lowercase while the config value is `Note` or `Help`.
 
 Baseline verification pass for GAP-01 through GAP-22 before the repository extension rules were added
 (GAP-01 and GAP-02 are now covered by extension rules):
