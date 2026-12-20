@@ -1,4 +1,4 @@
-# Laminas coding standard to Mago crosswalk
+# Laminas coding standard to Mago rule matrix
 
 Target source of truth: PER Coding Style 3.1 plus the Laminas additions in the
 `laminas-coding-standard` 4 guide (open PR #93). The legacy `laminas-coding-standard` 3.1.0
@@ -7,7 +7,7 @@ is mapped below as the migration cross-reference. The `laminas-coding-standard` 
 deprecated in favor of the internal-tools component and `mago.toml`.
 Target: Mago 1.66.2 configuration in `mago.toml`.
 
-The crosswalk was checked by running the Laminas PHPCS ruleset and Mago 1.66.2 over matching
+The matrix was checked by running the Laminas PHPCS ruleset and Mago 1.66.2 over matching
 fixtures, then aligned to PER-CS 3. Mago's `default` formatter preset is PER-CS compatible. The
 final `mago.toml` loads with `mago config` (exit 0) and enables 48 linter rules.
 All other Mago default-on lint rules are explicitly disabled so Mago does not enforce opinions
@@ -64,7 +64,7 @@ Status values:
 | Enum case declarations use PascalCase and stay on their own line | Extension rule `laminas/enum-case-pascal-case`; formatter for own-line placement | Covered for PascalCase by the repository extension; Mago format already puts cases on separate lines. Mago `constant-name` reports PascalCase enum constants even though PER-CS allows and recommends them (DIFF-12). |
 | `list(...)` to short list syntax | None | Gap. |
 
-## Laminas ruleset crosswalk
+## Laminas ruleset matrix
 
 | PHPCS rule reference | Mago equivalent | Status and notes |
 | --- | --- | --- |
@@ -223,4 +223,4 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   `align-assignment-like = true`, `array-table-style-alignment = true` and `trailing-comma = true` to
   match the Laminas additions and PER-CS 3 rules.
 - Replaced the Webware guard and analyzer doctrine with the targeted analyzer checks listed in the
-  crosswalk above.
+  matrix above.
