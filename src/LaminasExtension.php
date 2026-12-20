@@ -11,6 +11,7 @@ use Laminas\MagoExtension\Linter\Rules\DocblocksAndCommentsRule;
 use Laminas\MagoExtension\Linter\Rules\DocblockTagCaseRule;
 use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\EnumCasePascalCaseRule;
+use Laminas\MagoExtension\Linter\Rules\ForbiddenCommentsRule;
 use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoEmptyStatementRule;
@@ -64,6 +65,7 @@ final class LaminasExtension
                 new NoFullyQualifiedDocblockClassLikeRule(),
                 new SwitchCaseRule(),
                 new ClosingBraceRule(),
+                new ForbiddenCommentsRule(),
             ],
             analyzerPlugins: [
                 new RedundantDocblockAnnotationPlugin(),

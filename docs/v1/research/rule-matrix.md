@@ -158,7 +158,7 @@ Status values:
 | `Squiz.Commenting.DocCommentAlignment` (SpaceAfterStar excluded) | Formatter aligns docblock asterisks and indentation | Approximate. Verified misaligned docblocks are normalized. |
 | `SlevomatCodingStandard.Commenting.DocCommentSpacing` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Enforces the Laminas annotation groups, blank lines between groups, description spacing and docblock edge spacing. Follows the v4 guide group order. The legacy ruleset's literal `@param\`, `@return\` and `@throws\` entries are namespace-prefix patterns that never match the plain tags, so PHPCS leaves those tags outside the group order; the extension uses the intended plain tags instead. |
 | `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | Extension rule `laminas/no-forbidden-docblock-annotations` | Covered by the repository extension with a safe autofix. Reports the Laminas forbidden PHPDoc and PHPUnit annotations, removes them, and removes docblocks left empty by the removal. |
-| `SlevomatCodingStandard.Commenting.ForbiddenComments` | None | Gap. |
+| `SlevomatCodingStandard.Commenting.ForbiddenComments` | Extension rule `laminas/forbidden-comments` | Covered by the repository extension. Matches the five Laminas forbidden comment patterns against docblock descriptions, single-line comments, hash comments, and block comments. |
 | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Collapses multi-line property docblocks whose only content is one annotation line, skips descriptions and compound docblocks, and leaves constants, methods, and local variables alone. |
 | `WebimpressCodingStandard.Commenting.TagCase` | Extension rule `laminas/docblock-tag-case` | Covered by the repository extension with a safe autofix for PHPDoc and PHPUnit tag case. |
@@ -192,13 +192,14 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
   normalizing trailing and docblock-adjacent comments, docblock annotation groups, and forbidden
   docblock annotations, collapsing one-line property docblocks, requiring PascalCase enum case
-  names, enforcing canonical PHPDoc and PHPUnit tag case, checking switch case termination,
-  fall-through comments, and braced case bodies, and rejecting statements after class-like,
-  function, and method closing braces.
+  names,   enforcing canonical PHPDoc and PHPUnit tag case, rejecting forbidden comment phrases,
+  checking switch case termination, fall-through comments, and braced case bodies, and rejecting
+  statements after class-like, function, and method closing braces.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
-- Mago does not implement the remaining Laminas docblock annotation rules: forbidden comments,
-  inline docblock declarations and useless type tags.
+- Mago does not implement the remaining Laminas docblock annotation rules: inline docblock
+  declarations and useless type tags. The repository extension rule `laminas/forbidden-comments`
+  covers the forbidden comment phrases.
 - `check-throws` was enabled because `check-dead-catch` does not report dead catches without it. It
   also reports undocumented thrown types, which is stricter than the PHPCS configuration. The
   `find-unused-definitions` and `memoize-properties` analyzer defaults were disabled to avoid unrelated
