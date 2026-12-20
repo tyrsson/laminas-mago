@@ -94,7 +94,7 @@ always-break-named-arguments-list = false
 align-named-arguments = false
 
 [linter]
-minimum-fail-level = "Help"
+minimum-fail-level = "Note"
 integrations = ["laminas"]
 
 [linter.rules]
