@@ -36,6 +36,7 @@ pairs exercised against the shipped root `mago.toml` by `test/Unit/FormatTest.ph
 | `laminas/switch-case` | `PER-CS 3.1 section 5.2`; `PSR2.ControlStructures.SwitchDeclaration` | `test/corpus/src/SwitchCaseCase.php` | none |
 | `laminas/closing-brace` | `PSR12.Classes.ClosingBrace` | `test/corpus/src/ClosingBraceCase.php` | none |
 | `laminas/forbidden-comments` | `SlevomatCodingStandard.Commenting.ForbiddenComments` | `test/corpus/src/ForbiddenCommentsCase.php` | none |
+| `laminas/anonymous-class-parentheses` | PER-CS 3 section 8; Laminas 4 guide | `test/corpus/src/AnonymousClassParenthesesCase.php` | `test/autofix/anonymous-class-parentheses` |
 
 ## Analyzer plugin coverage
 
