@@ -11,11 +11,11 @@ Target baseline:
 - Mago 1.66.2 `lint`, `lint --pedantic`, `analyze`, `guard`, `format --check` and `fix`
 
 The legacy `laminas-coding-standard` 3.1.0 ruleset (PSR-12, PSR-1, Slevomat 8.x, Webimpress 1.x)
-is still used as the migration cross-reference in `mago-crosswalk.md`. Where PER-CS 3 changed a
+is still used as the migration reference in `rule-matrix.md`. Where PER-CS 3 changed a
 rule, the target behavior below follows PER-CS 3 / Laminas 4.
 
 Each confirmed gap below was reproduced with a fixture. Suggested paths are either upstream
-rules/options or self-contained extensions. See `mago-crosswalk.md` for the full PHPCS-to-Mago
+rules/options or self-contained extensions. See `rule-matrix.md` for the full PHPCS-to-Mago
 mapping, including covered rules.
 
 ## Verification method
@@ -110,7 +110,7 @@ They were not part of the legacy Laminas 3 PSR-12 ruleset.
 
 ## Gaps needing fixture confirmation
 
-These are listed in the crosswalk as uncovered or partially covered, but still need a focused
+These are listed in the rule matrix as uncovered or partially covered, but still need a focused
 reproduction before adding them to the confirmed list:
 
 - `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration`
@@ -134,7 +134,7 @@ PER-CS 3 additions still needing focused full-surface verification:
 - Unused private methods, constants and properties must be removed (new Laminas 4 additional rule in
   PR #93); Mago analyzer `find-unused-definitions` is disabled in the current config and may cover it
 - Unused-space and empty-body inline formatting changes are covered by the current formatter config,
-  but still need to be added to the crosswalk tables
+  but still need to be added to the rule matrix tables
 
 ## Behavior differences to track separately
 
