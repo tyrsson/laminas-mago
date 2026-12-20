@@ -26,7 +26,8 @@ use function usort;
 final class DocblockNormalizer
 {
     /**
-     * Annotation groups in required order. Tags with a namespace suffix match prefixes.
+     * Annotation groups in required order. A trailing backslash marks a namespace prefix such as
+     * `@ORM\`; plain PHPDoc tags such as `@param` are exact matches.
      *
      * @var list<list<string>>
      */

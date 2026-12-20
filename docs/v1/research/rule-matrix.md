@@ -156,7 +156,7 @@ Status values:
 | `SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing` | Formatter | Exact. |
 | `SlevomatCodingStandard.TypeHints.ReturnTypeHint` (native type and traversable messages excluded) | Formatter spacing only | Gap for useless `@return` annotation detection. |
 | `Squiz.Commenting.DocCommentAlignment` (SpaceAfterStar excluded) | Formatter aligns docblock asterisks and indentation | Approximate. Verified misaligned docblocks are normalized. |
-| `SlevomatCodingStandard.Commenting.DocCommentSpacing` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Enforces the Laminas annotation groups, blank lines between groups, description spacing and docblock edge spacing. Follows the v4 guide group order; the legacy ruleset's trailing namespace separator on `@param`, `@return` and `@throws` prevents Slevomat from ordering those tags as a group. |
+| `SlevomatCodingStandard.Commenting.DocCommentSpacing` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Enforces the Laminas annotation groups, blank lines between groups, description spacing and docblock edge spacing. Follows the v4 guide group order. The legacy ruleset's literal `@param\`, `@return\` and `@throws\` entries are namespace-prefix patterns that never match the plain tags, so PHPCS leaves those tags outside the group order; the extension uses the intended plain tags instead. |
 | `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | None | Gap. Forbidden `@author`, `@package`, and related tags are not reported. |
 | `SlevomatCodingStandard.Commenting.ForbiddenComments` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | None | Gap. |
