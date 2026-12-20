@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Laminas\Corpus;
 
+use RuntimeException;
+
 class CleanDocblocksAndCommentsCase
 {
     /**
@@ -34,7 +36,7 @@ class CleanDocblocksAndCommentsCase
      *     key: string,
      * } $options
      * @return int
-     * @throws \RuntimeException
+     * @throws RuntimeException
      *
      * @dataProvider provider
      */

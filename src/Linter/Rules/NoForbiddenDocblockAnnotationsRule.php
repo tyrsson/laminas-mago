@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
+use Laminas\MagoExtension\Linter\DocblockLines;
 use Laminas\MagoExtension\Linter\Source;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
@@ -16,18 +17,26 @@ use Mago\Sdk\Syntax\NodeKind;
 use Mago\Sdk\Syntax\TriviaKind;
 
 use function count;
-use function preg_match;
-use function rtrim;
-use function str_ends_with;
-use function str_starts_with;
 use function strlen;
-use function strpos;
-use function strspn;
 use function substr;
 use function trim;
 
+/**
+ * Disallows forbidden PHPDoc and PHPUnit docblock annotations.
+ *
+ * @import-type ParsedLine from DocblockLines
+ * @type Line = array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}
+ * @type Annotation = array{name: string, tagStart: int, startLine: int, endLine: int}
+ */
 final class NoForbiddenDocblockAnnotationsRule implements Rule
 {
+    private readonly DocblockLines $docblockLines;
+
+    public function __construct()
+    {
+        $this->docblockLines = new DocblockLines();
+    }
+
     /** @var array<string, true> */
     private const array FORBIDDEN_ANNOTATIONS = [
         '@api'                            => true,
@@ -69,7 +78,7 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
             $base        = $trivia->span->start;
             $length      = $trivia->span->length();
             $docblock    = substr($source->contents, $base, $length);
-            $lines       = $this->parseLines($docblock, $base);
+            $lines       = $this->withTags($this->docblockLines->parse($docblock, $base));
             $annotations = $this->annotations($lines);
             $forbidden   = [];
 
@@ -103,81 +112,39 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @return list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}>
+     * @param list<ParsedLine> $lines
+     * @return list<Line>
      */
-    private function parseLines(string $docblock, int $base): array
+    private function withTags(array $lines): array
     {
-        $length = strlen($docblock);
-        $lines  = [];
-        $offset = 0;
-        $index  = 0;
+        $tagged = [];
 
-        while (true) {
-            $newline    = strpos($docblock, "\n", $offset);
-            $lineEnd    = $newline === false ? $length : $newline;
-            $rawLine    = substr($docblock, $offset, $lineEnd - $offset);
-            $rawNoCr    = rtrim($rawLine, "\r");
-            $innerStart = 0;
+        foreach ($lines as $line) {
+            $content    = $line['content'];
+            $annotation = DocblockLines::annotationName($content);
+            $tag        = null;
+            $tagStart   = null;
 
-            if ($index === 0 && str_starts_with($rawNoCr, '/**')) {
-                $innerStart = 3;
+            if ($annotation !== null) {
+                $tag      = $annotation['name'];
+                $tagStart = $line['contentStart'];
             }
 
-            $innerEnd = strlen($rawNoCr);
-
-            if (str_ends_with($rawNoCr, '*/')) {
-                $innerEnd -= 2;
-            }
-
-            $inner     = substr($rawNoCr, $innerStart, $innerEnd - $innerStart);
-            $innerLen  = strlen($inner);
-            $contentAt = strspn($inner, " \t");
-
-            if ($contentAt < $innerLen && $inner[$contentAt] === '*') {
-                $contentAt++;
-
-                if ($contentAt < $innerLen && $inner[$contentAt] === ' ') {
-                    $contentAt++;
-                }
-            }
-
-            $content  = rtrim(substr($inner, $contentAt));
-            $tag      = null;
-            $tagStart = null;
-
-            if ($content !== '' && $content[0] === '@') {
-                $matches = [];
-
-                if (preg_match('/^@[A-Za-z_\\\\][A-Za-z0-9_\\\\:-]*/', $content, $matches) === 1) {
-                    $tag      = $matches[0];
-                    $tagStart = $base + $offset + $innerStart + $contentAt;
-                }
-            }
-
-            $next = $newline === false ? $length : $newline + 1;
-
-            $lines[] = [
-                'lineStart' => $base + $offset,
-                'next'      => $base + $next,
+            $tagged[] = [
+                'lineStart' => $line['lineStart'],
+                'next'      => $line['next'],
                 'content'   => $content,
                 'tag'       => $tag,
                 'tagStart'  => $tagStart,
             ];
-
-            if ($newline === false) {
-                break;
-            }
-
-            $offset = $next;
-            $index++;
         }
 
-        return $lines;
+        return $tagged;
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}> $lines
-     * @return list<array{name: string, tagStart: int, startLine: int, endLine: int}>
+     * @param list<Line> $lines
+     * @return list<Annotation>
      */
     private function annotations(array $lines): array
     {
@@ -217,8 +184,8 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}> $lines
-     * @param list<array{name: string, tagStart: int, startLine: int, endLine: int}>                        $forbidden
+     * @param list<Line>       $lines
+     * @param list<Annotation> $forbidden
      * @return array<int, list<TextEdit>>
      */
     private function edits(Source $source, int $base, int $length, array $lines, array $forbidden): array
@@ -363,8 +330,8 @@ final class NoForbiddenDocblockAnnotationsRule implements Rule
     }
 
     /**
-     * @param list<array{lineStart: int, next: int, content: string, tag: null|string, tagStart: null|int}> $lines
-     * @param list<array{name: string, tagStart: int, startLine: int, endLine: int}>                        $forbidden
+     * @param list<Line>       $lines
+     * @param list<Annotation> $forbidden
      * @return array<int, list<TextEdit>>
      */
     private function wholeDocblockEdits(

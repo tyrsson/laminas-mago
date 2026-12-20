@@ -34,6 +34,12 @@ use function substr_count;
 use function substr_replace;
 use function trim;
 
+/**
+ * Enforces Laminas docblock and comment rules.
+ *
+ * @type Comment = array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}
+ * @type CommentGroup = array{before: list<int>, after: list<int>, trailing: list<int>}
+ */
 final class DocblocksAndCommentsRule implements Rule
 {
     private readonly DocblockNormalizer $docblockNormalizer;
@@ -208,7 +214,7 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @param list<Comment> $comments
      * @return array<int, true>
      */
     private function propertyDocblockStarts(LintContext $context, Source $source, array $comments): array
@@ -271,10 +277,10 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
-     * @param array<int, true>                                                                    $commentStarts
-     * @param array<int, true>                                                                    $handled
-     * @return null|array{before: list<int>, after: list<int>, trailing: list<int>}
+     * @param list<Comment>      $comments
+     * @param array<int, true>   $commentStarts
+     * @param array<int, true>   $handled
+     * @return null|CommentGroup
      */
     private function docblockGroup(
         Source $source,
@@ -372,8 +378,8 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
-     * @param array<int, true>                                                                    $handled
+     * @param list<Comment>    $comments
+     * @param array<int, true> $handled
      */
     private function lintRemainingComments(
         LintContext $context,
@@ -504,7 +510,7 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @param list<Comment> $comments
      */
     private function precededByDocblock(Source $source, array $comments, int $lineStart): bool
     {
@@ -555,7 +561,7 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         if ($kind === TriviaKind::DocBlockComment) {
-            return $this->trimBlankLines($this->docblockNormalizer->contentLines($text));
+            return $this->docblockNormalizer->trimBlankLines($this->docblockNormalizer->contentLines($text));
         }
 
         return $this->normalizeCommentBody(substr($text, 2, -2));
@@ -569,7 +575,7 @@ final class DocblocksAndCommentsRule implements Rule
      */
     private function buildMergedLines(array $existing, array $before, array $after): array
     {
-        $existing = $this->trimBlankLines($existing);
+        $existing = $this->docblockNormalizer->trimBlankLines($existing);
         $lines    = [];
 
         if ($before !== []) {
@@ -597,26 +603,6 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         return $lines;
-    }
-
-    /**
-     * @param list<string> $lines
-     * @return list<string>
-     */
-    private function trimBlankLines(array $lines): array
-    {
-        $start = 0;
-        $end   = count($lines);
-
-        while ($start < $end && trim($lines[$start]) === '') {
-            $start++;
-        }
-
-        while ($end > $start && trim($lines[$end - 1]) === '') {
-            $end--;
-        }
-
-        return array_slice($lines, $start, $end - $start);
     }
 
     /**
@@ -665,7 +651,7 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @param array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind} $comment
+     * @param Comment $comment
      */
     private function deleteStandaloneComment(Source $source, array $comment): TextEdit
     {

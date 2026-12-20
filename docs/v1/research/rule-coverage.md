@@ -16,6 +16,7 @@ pairs exercised against the shipped root `mago.toml` by `test/Unit/FormatTest.ph
 | `laminas/alphabetically-sorted-traits` | `WebimpressCodingStandard.Classes.AlphabeticallySortedTraits`; `PSR12.Traits.UseDeclaration` | `test/corpus/src/AlphabeticallySortedTraitsCase.php` | `test/autofix/alphabetically-sorted-traits` |
 | `laminas/docblock-tag-case` | `WebimpressCodingStandard.Commenting.TagCase` | `test/corpus/src/DocblockTagCase.php` | `test/autofix/docblock-tag-case` |
 | `laminas/no-forbidden-docblock-annotations` | `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | `test/corpus/src/ForbiddenDocblockAnnotationsCase.php` | `test/autofix/no-forbidden-docblock-annotations` |
+| `laminas/no-fully-qualified-docblock-class-like` | `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` (`searchAnnotations = true`) | `test/corpus/src/FullyQualifiedDocblockClassLikeCase.php` | `test/autofix/no-fully-qualified-docblock-class-like` |
 | `laminas/elseif-keyword` | `PSR2.ControlStructures.ElseIfDeclaration` | `test/corpus/src/ElseIfCase.php` | `test/autofix/elseif-keyword` |
 | `laminas/enum-case-pascal-case` | `PER-CS 3 section 9`; Laminas 4 guide | `test/corpus/src/EnumCaseCase.php` | none |
 | `laminas/lowercase-php-function` | `Squiz.PHP.LowercasePHPFunctions` | `test/corpus/src/LowercasePhpFunctionCase.php`, `test/corpus/src/LowercasePhpFunctionImportsCase.php`, `test/corpus/src/LowercasePhpFunctionMultiImportCase.php` | `test/autofix/lowercase-php-function` |
