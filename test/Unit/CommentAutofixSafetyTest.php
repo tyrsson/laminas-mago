@@ -17,7 +17,7 @@ use const DIRECTORY_SEPARATOR;
 
 final class CommentAutofixSafetyTest extends TestCase
 {
-    private const string FIXTURE = __DIR__ . '/../safety/allow-only-well-formed-comments.php';
+    private const string FIXTURE = __DIR__ . '/../safety/docblocks-and-comments.php';
 
     private const string WORKER = __DIR__ . '/../corpus/worker.php';
 
@@ -37,14 +37,14 @@ final class CommentAutofixSafetyTest extends TestCase
                 'lint',
                 'input.php',
                 '--only',
-                'laminas/allow-only-well-formed-comments',
+                'laminas/docblocks-and-comments',
                 '--reporting-format=medium',
             ]);
 
             self::assertSame(1, $lintExitCode, 'Expected comment issues to be reported:' . "\n" . $lintOutput);
             self::assertSame(
                 2,
-                substr_count($lintOutput, 'error[laminas/allow-only-well-formed-comments]'),
+                substr_count($lintOutput, 'error[laminas/docblocks-and-comments]'),
                 'Unexpected number of comment issues:' . "\n" . $lintOutput,
             );
 
@@ -54,7 +54,7 @@ final class CommentAutofixSafetyTest extends TestCase
                 'lint',
                 'input.php',
                 '--only',
-                'laminas/allow-only-well-formed-comments',
+                'laminas/docblocks-and-comments',
                 '--fix',
             ]);
 

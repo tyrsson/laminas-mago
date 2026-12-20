@@ -33,13 +33,13 @@ use function substr_count;
 use function substr_replace;
 use function trim;
 
-final class AllowOnlyWellFormedCommentsRule implements Rule
+final class DocblocksAndCommentsRule implements Rule
 {
     public function getDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            code: 'laminas/allow-only-well-formed-comments',
-            name: 'Allow only well formed comments',
+            code: 'laminas/docblocks-and-comments',
+            name: 'Docblocks and comments',
             description: 'Disallows trailing comments and merges standalone line comments into adjacent docblocks.',
             defaultLevel: Level::Error,
             defaultEnabled: true,
