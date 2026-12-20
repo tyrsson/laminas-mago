@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Tests;
 
-use Laminas\MagoExtension\Linter\Support\SourceLayout;
+use Laminas\MagoExtension\Linter\SourceLayout;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
