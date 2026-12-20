@@ -61,7 +61,7 @@ Status values:
 | Switch and case indentation, terminating keyword indentation | Formatter | Exact for indentation. PER-CS 3.1 termination, fall-through comment and no-braces case-body rules are not checked (GAP-18). |
 | Operator, ternary, cast and not spacing; operator placement at line start | Formatter options including `line-before-binary-operator = true`, `space-after-cast-unary-prefix-operators = true`, `space-after-logical-not-unary-prefix-operator = true` | Approximate. Cast internal whitespace such as `( int )` is preserved by Mago 1.66.2 (GAP-09). |
 | Closure and anonymous class layout | Formatter closure and class options plus PER-CS inline empty brace options | Partial. Empty closure bodies use inline `{}`; anonymous class with no arguments keeps `new class() {}` instead of omitting `()` (GAP-25). |
-| Enum case declarations use PascalCase and stay on their own line | None | Gap under PER-CS 3 (GAP-24). Mago `constant-name` reports PascalCase enum constants even though PER-CS allows and recommends them (DIFF-12). |
+| Enum case declarations use PascalCase and stay on their own line | Extension rule `laminas/enum-case-pascal-case`; formatter for own-line placement | Covered for PascalCase by the repository extension; Mago format already puts cases on separate lines. Mago `constant-name` reports PascalCase enum constants even though PER-CS allows and recommends them (DIFF-12). |
 | `list(...)` to short list syntax | None | Gap. |
 
 ## Laminas ruleset crosswalk
@@ -187,10 +187,10 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   `continue 1` arguments, cast internal whitespace, useless import aliases, lowercase native
   function calls, alternative logical operators, empty non-loop control structures,
   grouped and alphabetically sorted trait use statements, splitting multiple traits imported in one use
-  statement, replacing `isset` or null comparison ternaries with the null coalesce operator, and
-  normalizing trailing and docblock-adjacent comments.
-- Mago does not enforce PER-CS 3 enum case PascalCase naming, and `constant-name` reports PascalCase
-  enum constants even though PER-CS 3 allows and recommends PascalCase constants in enums.
+  statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
+  normalizing trailing and docblock-adjacent comments, and requiring PascalCase enum case names.
+- `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
+  PascalCase constants in enums.
 - Mago does not implement the Laminas docblock annotation rules: group spacing, forbidden tags and
   comments, tag case, one-line property docblocks, inline docblock declarations and useless type tags.
 - `check-throws` was enabled because `check-dead-catch` does not report dead catches without it. It

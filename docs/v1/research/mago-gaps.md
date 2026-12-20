@@ -97,7 +97,7 @@ They were not part of the legacy Laminas 3 PSR-12 ruleset.
 
 | ID | Priority | Gap | Standard source | Mago 1.66.2 result | Suggested path |
 | --- | --- | --- | --- | --- | --- |
-| GAP-24 | Medium | Enum case declarations are not required to use PascalCase | PER-CS 3 section 9; Laminas 4 guide | `case hearts = 'H';` passes lint, analyze and format unchanged | Upstream lint rule with fixer, or extension |
+| GAP-24 | Medium | Enum case declarations are not required to use PascalCase | PER-CS 3 section 9; Laminas 4 guide | `case hearts = 'H';` passes lint, analyze and format unchanged. Covered by repository extension rule `laminas/enum-case-pascal-case`, which reports only; renaming an enum case can break references so no autofix is emitted. Mago format already places cases on their own lines | Implemented in extension; upstream rule optional |
 | GAP-25 | Medium | Anonymous class with no arguments keeps empty `()` instead of omitting it | PER-CS 3 section 8; Laminas 4 guide | Formatter normalizes to `new class() {}` and accepts it as formatted; the spec requires omitting `()` when there are no arguments | Upstream formatter |
 | GAP-26 | Medium | Long compound union and intersection types are not split across lines at the type operator | PER-CS 3 section 2.5; Laminas 4 guide | Formatter leaves a long `ReflectionObject|ReflectionClass|...|null` declaration over the 120-column soft limit on one line instead of splitting at `|` / `&` | Upstream formatter |
 
