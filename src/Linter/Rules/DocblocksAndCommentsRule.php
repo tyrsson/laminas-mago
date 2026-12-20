@@ -48,15 +48,19 @@ final class DocblocksAndCommentsRule implements Rule
         return new RuleDefinition(
             code: 'laminas/docblocks-and-comments',
             name: 'Docblocks and comments',
-            description: 'Enforces Laminas docblock annotation order and spacing, disallows trailing comments, and merges standalone line comments into adjacent docblocks.',
+            description: 'Enforces Laminas docblock annotation order, spacing and one-line property docblocks, disallows trailing comments, and merges standalone line comments into adjacent docblocks.',
             defaultLevel: Level::Error,
             defaultEnabled: true,
-            targets: [NodeKind::Program],
+            targets: [NodeKind::Program, NodeKind::PlainProperty, NodeKind::HookedProperty],
         );
     }
 
     public function lint(LintContext $context): void
     {
+        if ($context->node->kind !== NodeKind::Program) {
+            return;
+        }
+
         $trivia = $context->file->getTrivia();
 
         if ($trivia === []) {
@@ -80,7 +84,8 @@ final class DocblocksAndCommentsRule implements Rule
             ];
         }
 
-        $handled = [];
+        $propertyDocblocks = $this->propertyDocblockStarts($context, $source, $comments);
+        $handled           = [];
 
         foreach ($comments as $docIndex => $comment) {
             if (isset($handled[$docIndex])) {
@@ -107,25 +112,41 @@ final class DocblocksAndCommentsRule implements Rule
                 }
             }
 
-            $indent       = $source->indentationAt($comment['start']);
-            $contentLines = $this->docblockNormalizer->contentLines($comment['text']);
+            $indent             = $source->indentationAt($comment['start']);
+            $contentLines       = $this->docblockNormalizer->contentLines($comment['text']);
+            $isPropertyDocblock = isset($propertyDocblocks[$comment['start']]);
 
             if ($group === null) {
                 $normalized = $this->docblockNormalizer->normalize($contentLines);
+                $collapse =
+                    $isPropertyDocblock
+                    && $this->shouldCollapsePropertyDocblock($comment['text'], $normalized);
 
-                if ($normalized === $contentLines) {
+                if ($normalized === $contentLines && ! $collapse) {
                     continue;
                 }
 
-                $issue = Issue::new(
-                    'Docblock annotation groups and spacing must follow the Laminas standard.',
-                    $comment['trivia']->span,
-                )
-                    ->withHelp('Reorder annotations into the Laminas groups and normalize docblock blank lines.')
-                    ->withEdit(TextEdit::replace(
+                if ($collapse) {
+                    $issue = Issue::new(
+                        'Multi-line property docblocks with single-line content must be written on one line.',
                         $comment['trivia']->span,
-                        $this->docblockNormalizer->render($normalized, $indent),
-                    ));
+                    )
+                        ->withHelp('Rewrite the property docblock as a one-line comment.')
+                        ->withEdit(TextEdit::replace(
+                            $comment['trivia']->span,
+                            '/** ' . ltrim($normalized[0]) . ' */',
+                        ));
+                } else {
+                    $issue = Issue::new(
+                        'Docblock annotation groups and spacing must follow the Laminas standard.',
+                        $comment['trivia']->span,
+                    )
+                        ->withHelp('Reorder annotations into the Laminas groups and normalize docblock blank lines.')
+                        ->withEdit(TextEdit::replace(
+                            $comment['trivia']->span,
+                            $this->docblockNormalizer->render($normalized, $indent),
+                        ));
+                }
 
                 $context->report($issue);
                 continue;
@@ -154,13 +175,16 @@ final class DocblocksAndCommentsRule implements Rule
                 : 'Comments next to a docblock must be merged into the docblock.';
             $normalized  = $this->docblockNormalizer->normalize($contentLines);
             $mergedLines = $this->buildMergedLines($normalized, $before, $after);
+            $collapse =
+                $isPropertyDocblock
+                && $this->shouldCollapsePropertyDocblock($comment['text'], $mergedLines);
+            $docblockText = $collapse
+                ? '/** ' . ltrim($mergedLines[0]) . ' */'
+                : $this->docblockNormalizer->render($mergedLines, $indent);
 
             $issue = Issue::new($message, $comments[$firstIndex]['trivia']->span)
                 ->withHelp('Merge the comment into the adjacent docblock.')
-                ->withEdit(TextEdit::replace(
-                    $comment['trivia']->span,
-                    $this->docblockNormalizer->render($mergedLines, $indent),
-                ));
+                ->withEdit(TextEdit::replace($comment['trivia']->span, $docblockText));
 
             foreach ($standaloneIndices as $index) {
                 $issue = $issue->withEdit($this->deleteStandaloneComment($source, $comments[$index]));
@@ -181,6 +205,69 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         $this->lintRemainingComments($context, $source, $comments, $handled);
+    }
+
+    /**
+     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @return array<int, true>
+     */
+    private function propertyDocblockStarts(LintContext $context, Source $source, array $comments): array
+    {
+        $starts = [];
+        $nodes  = [
+            ...$context->file->getNodes(NodeKind::PlainProperty),
+            ...$context->file->getNodes(NodeKind::HookedProperty),
+        ];
+
+        foreach ($nodes as $node) {
+            $low    = 0;
+            $high   = count($comments) - 1;
+            $latest = null;
+
+            while ($low <= $high) {
+                $middle = ($low + $high) >> 1;
+
+                if ($comments[$middle]['end'] <= $node->span->start) {
+                    $latest = $middle;
+                    $low    = $middle + 1;
+                    continue;
+                }
+
+                $high = $middle - 1;
+            }
+
+            if ($latest === null) {
+                continue;
+            }
+
+            $comment = $comments[$latest];
+
+            if ($comment['kind'] !== TriviaKind::DocBlockComment) {
+                continue;
+            }
+
+            if (trim(substr($source->contents, $comment['end'], $node->span->start - $comment['end'])) !== '') {
+                continue;
+            }
+
+            $starts[$comment['start']] = true;
+        }
+
+        return $starts;
+    }
+
+    /**
+     * @param list<string> $lines
+     */
+    private function shouldCollapsePropertyDocblock(string $text, array $lines): bool
+    {
+        if (! str_contains($text, "\n") || count($lines) !== 1) {
+            return false;
+        }
+
+        $line = ltrim($lines[0]);
+
+        return $line !== '' && $line[0] === '@';
     }
 
     /**
