@@ -14,6 +14,7 @@ use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoEmptyStatementRule;
 use Laminas\MagoExtension\Linter\Rules\NoForbiddenDocblockAnnotationsRule;
+use Laminas\MagoExtension\Linter\Rules\NoFullyQualifiedDocblockClassLikeRule;
 use Laminas\MagoExtension\Linter\Rules\NoLeadingBackslashInImportRule;
 use Laminas\MagoExtension\Linter\Rules\NoLogicalAndOrRule;
 use Laminas\MagoExtension\Linter\Rules\NoRedundantBreakContinueArgumentRule;
@@ -58,6 +59,7 @@ final class LaminasExtension
                 new EnumCasePascalCaseRule(),
                 new DocblockTagCaseRule(),
                 new NoForbiddenDocblockAnnotationsRule(),
+                new NoFullyQualifiedDocblockClassLikeRule(),
             ],
             analyzerPlugins: [
                 new RedundantDocblockAnnotationPlugin(),
