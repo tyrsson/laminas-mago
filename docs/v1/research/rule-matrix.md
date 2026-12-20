@@ -150,14 +150,14 @@ Status values:
 | `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Trailing comments are moved above the code, or merged into an adjacent docblock. Standalone `//` comments adjacent to a docblock are also merged into the docblock. It coexists with `valid-docblock`, which validates the resulting docblock syntax. |
 | `Squiz.Commenting.FunctionComment` (most messages excluded) | `valid-docblock` | Partial. `valid-docblock` is enabled and checks malformed inline docblock syntax such as unclosed `{@see}` tags. It does not cover the Laminas FunctionComment tag and type rules, and it reports at Note level. It overlaps `laminas/docblocks-and-comments` only on docblock text; that rule owns placement, comment merging and annotation group normalization. |
 | `SlevomatCodingStandard.Classes.PropertyDeclaration` | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`; formatter property spacing and modifier normalization | Covered by the repository extension for declaration rules and the formatter for spacing. |
-| `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`; formatter spacing only | Partial. Missing type hints are covered by the analyzer. Gap remains for useless `@var` annotation detection. |
+| `SlevomatCodingStandard.TypeHints.PropertyTypeHint` (native type and traversable messages excluded) | Analyzer `missing-property-type` with `check-missing-type-hints = true`, `docblock-type-mismatch`; formatter spacing | Partial. Missing type hints and docblock type mismatches are covered by the analyzer. Gap remains for useless property `@var` annotation detection (GAP-15); `redundant-docblock-type` covers inline `@var` assertions only. |
 | `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing` | Formatter | Exact. |
-| `SlevomatCodingStandard.TypeHints.ParameterTypeHint` (native type and traversable messages excluded) | Formatter spacing only | Gap for useless `@param` annotation detection. |
+| `SlevomatCodingStandard.TypeHints.ParameterTypeHint` (native type and traversable messages excluded) | Analyzer `docblock-type-mismatch`, `docblock-parameter-narrowing`; formatter spacing | Partial. Type mismatches and narrowing are covered by the analyzer. Gap remains for useless `@param` annotation detection (GAP-15). |
 | `SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing` | Formatter | Exact. |
-| `SlevomatCodingStandard.TypeHints.ReturnTypeHint` (native type and traversable messages excluded) | Formatter spacing only | Gap for useless `@return` annotation detection. |
+| `SlevomatCodingStandard.TypeHints.ReturnTypeHint` (native type and traversable messages excluded) | Analyzer `docblock-type-mismatch`; formatter spacing | Partial. Type mismatches are covered by the analyzer. Gap remains for useless `@return` annotation detection (GAP-15). |
 | `Squiz.Commenting.DocCommentAlignment` (SpaceAfterStar excluded) | Formatter aligns docblock asterisks and indentation | Approximate. Verified misaligned docblocks are normalized. |
 | `SlevomatCodingStandard.Commenting.DocCommentSpacing` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Enforces the Laminas annotation groups, blank lines between groups, description spacing and docblock edge spacing. Follows the v4 guide group order. The legacy ruleset's literal `@param\`, `@return\` and `@throws\` entries are namespace-prefix patterns that never match the plain tags, so PHPCS leaves those tags outside the group order; the extension uses the intended plain tags instead. |
-| `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | None | Gap. Forbidden `@author`, `@package`, and related tags are not reported. |
+| `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | Extension rule `laminas/no-forbidden-docblock-annotations` | Covered by the repository extension with a safe autofix. Reports the Laminas forbidden PHPDoc and PHPUnit annotations, removes them, and removes docblocks left empty by the removal. |
 | `SlevomatCodingStandard.Commenting.ForbiddenComments` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | None | Gap. |
 | `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | None | Gap. Multi-line `@var` property comments are not collapsed. |
@@ -188,12 +188,13 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   function calls, alternative logical operators, empty non-loop control structures,
   grouped and alphabetically sorted trait use statements, splitting multiple traits imported in one use
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
-  normalizing trailing and docblock-adjacent comments and docblock annotation groups, requiring
-  PascalCase enum case names, and enforcing canonical PHPDoc and PHPUnit tag case.
+  normalizing trailing and docblock-adjacent comments, docblock annotation groups, and forbidden
+  docblock annotations, requiring PascalCase enum case names, and enforcing canonical PHPDoc and
+  PHPUnit tag case.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
-- Mago does not implement the remaining Laminas docblock annotation rules: forbidden tags and
-  comments, one-line property docblocks, inline docblock declarations and useless type tags.
+- Mago does not implement the remaining Laminas docblock annotation rules: forbidden comments,
+  one-line property docblocks, inline docblock declarations and useless type tags.
 - `check-throws` was enabled because `check-dead-catch` does not report dead catches without it. It
   also reports undocumented thrown types, which is stricter than the PHPCS configuration. The
   `find-unused-definitions` and `memoize-properties` analyzer defaults were disabled to avoid unrelated
