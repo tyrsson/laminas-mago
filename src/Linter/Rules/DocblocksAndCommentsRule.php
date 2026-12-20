@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
+use Laminas\MagoExtension\Linter\CommentNormalizer;
 use Laminas\MagoExtension\Linter\DocblockNormalizer;
 use Laminas\MagoExtension\Linter\Source;
 use Mago\Sdk\Linter\LintContext;
@@ -18,11 +19,9 @@ use Mago\Sdk\Syntax\Trivia;
 use Mago\Sdk\Syntax\TriviaKind;
 
 use function array_reverse;
-use function array_slice;
 use function count;
 use function ksort;
 use function ltrim;
-use function preg_split;
 use function rtrim;
 use function str_contains;
 use function str_repeat;
@@ -43,10 +42,12 @@ use function trim;
 final class DocblocksAndCommentsRule implements Rule
 {
     private readonly DocblockNormalizer $docblockNormalizer;
+    private readonly CommentNormalizer $commentNormalizer;
 
     public function __construct()
     {
         $this->docblockNormalizer = new DocblockNormalizer();
+        $this->commentNormalizer  = new CommentNormalizer();
     }
 
     public function getDefinition(): RuleDefinition
@@ -161,7 +162,10 @@ final class DocblocksAndCommentsRule implements Rule
             $before = [];
 
             foreach ($group['before'] as $index) {
-                foreach ($this->commentLines($comments[$index]['text'], $comments[$index]['kind']) as $line) {
+                foreach ($this->commentNormalizer->contents(
+                    $comments[$index]['text'],
+                    $comments[$index]['kind'],
+                ) as $line) {
                     $before[] = $line;
                 }
             }
@@ -169,7 +173,10 @@ final class DocblocksAndCommentsRule implements Rule
             $after = [];
 
             foreach ([...$group['after'], ...$group['trailing']] as $index) {
-                foreach ($this->commentLines($comments[$index]['text'], $comments[$index]['kind']) as $line) {
+                foreach ($this->commentNormalizer->contents(
+                    $comments[$index]['text'],
+                    $comments[$index]['kind'],
+                ) as $line) {
                     $after[] = $line;
                 }
             }
@@ -548,26 +555,6 @@ final class DocblocksAndCommentsRule implements Rule
     }
 
     /**
-     * @return list<string>
-     */
-    private function commentLines(string $text, TriviaKind $kind): array
-    {
-        if ($kind === TriviaKind::SingleLineComment) {
-            return [trim(substr($text, 2))];
-        }
-
-        if ($kind === TriviaKind::HashComment) {
-            return [trim(substr($text, 1))];
-        }
-
-        if ($kind === TriviaKind::DocBlockComment) {
-            return $this->docblockNormalizer->trimBlankLines($this->docblockNormalizer->contentLines($text));
-        }
-
-        return $this->normalizeCommentBody(substr($text, 2, -2));
-    }
-
-    /**
      * @param list<string> $existing
      * @param list<string> $before
      * @param list<string> $after
@@ -603,51 +590,6 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         return $lines;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function normalizeCommentBody(string $body): array
-    {
-        $lines = preg_split('/\r\n|\r|\n/', $body);
-
-        if ($lines === false) {
-            return [];
-        }
-
-        $result = [];
-
-        foreach ($lines as $line) {
-            $line = trim($line);
-
-            if (str_starts_with($line, '*')) {
-                $line = substr($line, 1);
-
-                if (str_starts_with($line, ' ')) {
-                    $line = substr($line, 1);
-                }
-            }
-
-            $result[] = rtrim($line);
-        }
-
-        $start = 0;
-        $end   = count($result);
-
-        while ($start < $end && $result[$start] === '') {
-            $start++;
-        }
-
-        while ($end > $start && $result[$end - 1] === '') {
-            $end--;
-        }
-
-        if ($start === 0 && $end === count($result)) {
-            return $result;
-        }
-
-        return array_slice($result, $start, $end - $start);
     }
 
     /**
