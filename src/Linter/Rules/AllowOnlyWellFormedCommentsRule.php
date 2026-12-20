@@ -67,6 +67,10 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
         $handled = [];
 
         foreach ($comments as $docIndex => $comment) {
+            if (isset($handled[$docIndex])) {
+                continue;
+            }
+
             if ($comment['kind'] !== TriviaKind::DocBlockComment) {
                 continue;
             }
@@ -78,7 +82,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 continue;
             }
 
-            $group = $this->docblockGroup($contents, $comments, $docIndex);
+            $group = $this->docblockGroup($contents, $comments, $docIndex, $handled);
 
             if ($group === null) {
                 continue;
@@ -93,12 +97,16 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
 
             $before = [];
             foreach ($group['before'] as $index) {
-                $before[] = $this->commentContent($comments[$index]['text']);
+                foreach ($this->commentLines($comments[$index]['text'], $comments[$index]['kind']) as $line) {
+                    $before[] = $line;
+                }
             }
 
             $after = [];
             foreach ([...$group['after'], ...$group['trailing']] as $index) {
-                $after[] = $this->commentContent($comments[$index]['text']);
+                foreach ($this->commentLines($comments[$index]['text'], $comments[$index]['kind']) as $line) {
+                    $after[] = $line;
+                }
             }
 
             $standaloneIndices = [...$group['before'], ...$group['after']];
@@ -137,17 +145,26 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
 
     /**
      * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     * @param array<int, true>                                                                    $handled
      *
      * @return null|array{before: list<int>, after: list<int>, trailing: list<int>}
      */
-    private function docblockGroup(string $contents, array $comments, int $docIndex): ?array
+    private function docblockGroup(string $contents, array $comments, int $docIndex, array $handled): ?array
     {
         $count  = count($comments);
         $before = [];
         $anchor = $comments[$docIndex]['start'];
 
         for ($index = $docIndex - 1; $index >= 0; $index--) {
+            if (isset($handled[$index])) {
+                break;
+            }
+
             if ($comments[$index]['kind'] !== TriviaKind::SingleLineComment) {
+                break;
+            }
+
+            if (! $this->isStandaloneComment($contents, $comments[$index]['start'])) {
                 break;
             }
 
@@ -164,7 +181,15 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
         $anchor = $comments[$docIndex]['end'];
 
         for ($index = $docIndex + 1; $index < $count; $index++) {
+            if (isset($handled[$index])) {
+                break;
+            }
+
             if ($comments[$index]['kind'] !== TriviaKind::SingleLineComment) {
+                break;
+            }
+
+            if (! $this->isStandaloneComment($contents, $comments[$index]['start'])) {
                 break;
             }
 
@@ -196,6 +221,10 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 $codeLineEnd   = $this->lineEnd($contents, $nextCode);
 
                 for ($index = $docIndex + 1; $index < $count; $index++) {
+                    if (isset($handled[$index])) {
+                        continue;
+                    }
+
                     if ($comments[$index]['start'] <= $nextCode) {
                         continue;
                     }
@@ -204,10 +233,7 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                         break;
                     }
 
-                    if (
-                        $comments[$index]['kind'] === TriviaKind::SingleLineComment
-                        && $this->lineStart($contents, $comments[$index]['start']) === $codeLineStart
-                    ) {
+                    if ($this->lineStart($contents, $comments[$index]['start']) === $codeLineStart) {
                         $trailing[] = $index;
                     }
                 }
@@ -287,7 +313,10 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 $comments[$trailing[0]]['trivia']->span,
             )->withHelp('Move the comment onto its own line above the code.');
 
-            if (! str_starts_with(ltrim($lineText), '<?')) {
+            if (
+                ! str_starts_with(ltrim($lineText), '<?')
+                && ! $this->precededByDocblock($contents, $comments, $lineStart)
+            ) {
                 $indent    = substr($lineText, 0, strspn($lineText, " \t"));
                 $insertion = '';
 
@@ -324,7 +353,10 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
                 ->withHelp('Move the comment onto its own line above the code.');
             $lineText = substr($contents, $lineStart, $lineEnd - $lineStart);
 
-            if (! str_starts_with(ltrim($lineText), '<?')) {
+            if (
+                ! str_starts_with(ltrim($lineText), '<?')
+                && ! $this->precededByDocblock($contents, $comments, $lineStart)
+            ) {
                 $indent  = substr($lineText, 0, strspn($lineText, " \t"));
                 $codeEnd = $lineStart + strlen(rtrim($prefix, " \t"));
 
@@ -343,9 +375,59 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
         return trim($between) === '' && substr_count($between, "\n") === 1;
     }
 
-    private function commentContent(string $text): string
+    private function isStandaloneComment(string $contents, int $offset): bool
     {
-        return trim(substr($text, 2));
+        $lineStart = $this->lineStart($contents, $offset);
+
+        return trim(substr($contents, $lineStart, $offset - $lineStart)) === '';
+    }
+
+    /**
+     * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
+     */
+    private function precededByDocblock(string $contents, array $comments, int $lineStart): bool
+    {
+        $preceding = null;
+
+        foreach ($comments as $comment) {
+            if ($comment['end'] > $lineStart) {
+                continue;
+            }
+
+            if (! $this->isStandaloneComment($contents, $comment['start'])) {
+                continue;
+            }
+
+            if (trim(substr($contents, $comment['end'], $lineStart - $comment['end'])) !== '') {
+                continue;
+            }
+
+            if ($preceding === null || $comment['end'] > $preceding['end']) {
+                $preceding = $comment;
+            }
+        }
+
+        return $preceding !== null && $preceding['kind'] === TriviaKind::DocBlockComment;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function commentLines(string $text, TriviaKind $kind): array
+    {
+        if ($kind === TriviaKind::SingleLineComment) {
+            return [trim(substr($text, 2))];
+        }
+
+        if ($kind === TriviaKind::HashComment) {
+            return [trim(substr($text, 1))];
+        }
+
+        if ($kind === TriviaKind::DocBlockComment) {
+            return $this->docblockLines($text);
+        }
+
+        return $this->normalizeCommentBody(substr($text, 2, -2));
     }
 
     /**
@@ -395,7 +477,14 @@ final class AllowOnlyWellFormedCommentsRule implements Rule
      */
     private function docblockLines(string $docblock): array
     {
-        $body  = substr($docblock, 3, -2);
+        return $this->normalizeCommentBody(substr($docblock, 3, -2));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function normalizeCommentBody(string $body): array
+    {
         $lines = preg_split('/\r\n|\r|\n/', $body);
 
         if ($lines === false) {

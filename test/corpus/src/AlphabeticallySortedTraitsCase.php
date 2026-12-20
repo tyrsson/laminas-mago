@@ -67,6 +67,21 @@ class SortedInterleavedTraits
     use TraitZ;
 }
 
+// @mago-expect lint:laminas/alphabetically-sorted-traits
+class SameLineTraits
+{
+    use TraitZ; use TraitA;
+}
+
+class InterleavedCommentedTraits
+{
+    use TraitZ;
+    public int $x = 1;
+    // about alpha
+    // @mago-expect lint:laminas/alphabetically-sorted-traits
+    use TraitA;
+}
+
 trait TraitUsingTraits
 {
     use TraitB;
