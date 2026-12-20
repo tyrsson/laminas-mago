@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Laminas\MagoExtension\Tests\Support;
+namespace LaminasTest\MagoExtension\TestAsset;
 
+use Random\RandomException;
 use RuntimeException;
 
 use function bin2hex;
@@ -32,6 +33,10 @@ use const PATH_SEPARATOR;
 
 final class MagoTestHelper
 {
+    /**
+     * @throws RandomException
+     * @throws RuntimeException
+     */
     public static function createWorkspace(string $input, ?string $configuration = null): string
     {
         $workspace = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'laminas-mago-test-' . bin2hex(random_bytes(8));
@@ -75,6 +80,8 @@ final class MagoTestHelper
      * @param list<string> $arguments
      *
      * @return array{int, string}
+     *
+     * @throws RuntimeException
      */
     public static function run(array $arguments): array
     {
@@ -106,6 +113,9 @@ final class MagoTestHelper
         return [$exitCode, ($stdout === false ? '' : $stdout) . ($stderr === false ? '' : $stderr)];
     }
 
+    /**
+     * @throws RuntimeException
+     */
     private static function findMago(): string
     {
         $configured = getenv('MAGO_BINARY');
