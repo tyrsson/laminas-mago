@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
+use Laminas\MagoExtension\Linter\DocblockNormalizer;
 use Laminas\MagoExtension\Linter\Source;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
@@ -35,12 +36,19 @@ use function trim;
 
 final class DocblocksAndCommentsRule implements Rule
 {
+    private readonly DocblockNormalizer $docblockNormalizer;
+
+    public function __construct()
+    {
+        $this->docblockNormalizer = new DocblockNormalizer();
+    }
+
     public function getDefinition(): RuleDefinition
     {
         return new RuleDefinition(
             code: 'laminas/docblocks-and-comments',
             name: 'Docblocks and comments',
-            description: 'Disallows trailing comments and merges standalone line comments into adjacent docblocks.',
+            description: 'Enforces Laminas docblock annotation order and spacing, disallows trailing comments, and merges standalone line comments into adjacent docblocks.',
             defaultLevel: Level::Error,
             defaultEnabled: true,
             targets: [NodeKind::Program],
@@ -90,20 +98,41 @@ final class DocblocksAndCommentsRule implements Rule
                 continue;
             }
 
-            $group = $this->docblockGroup($source, $comments, $commentStarts, $docIndex, $handled);
+            $group              = $this->docblockGroup($source, $comments, $commentStarts, $docIndex, $handled);
+            $handled[$docIndex] = true;
+
+            if ($group !== null) {
+                foreach ([...$group['before'], ...$group['after'], ...$group['trailing']] as $index) {
+                    $handled[$index] = true;
+                }
+            }
+
+            $indent       = $source->indentationAt($comment['start']);
+            $contentLines = $this->docblockNormalizer->contentLines($comment['text']);
 
             if ($group === null) {
+                $normalized = $this->docblockNormalizer->normalize($contentLines);
+
+                if ($normalized === $contentLines) {
+                    continue;
+                }
+
+                $issue = Issue::new(
+                    'Docblock annotation groups and spacing must follow the Laminas standard.',
+                    $comment['trivia']->span,
+                )
+                    ->withHelp('Reorder annotations into the Laminas groups and normalize docblock blank lines.')
+                    ->withEdit(TextEdit::replace(
+                        $comment['trivia']->span,
+                        $this->docblockNormalizer->render($normalized, $indent),
+                    ));
+
+                $context->report($issue);
                 continue;
             }
 
-            $handled[$docIndex] = true;
-            foreach ([...$group['before'], ...$group['after'], ...$group['trailing']] as $index) {
-                $handled[$index] = true;
-            }
-
-            $indent = $source->indentationAt($comment['start']);
-
             $before = [];
+
             foreach ($group['before'] as $index) {
                 foreach ($this->commentLines($comments[$index]['text'], $comments[$index]['kind']) as $line) {
                     $before[] = $line;
@@ -111,6 +140,7 @@ final class DocblocksAndCommentsRule implements Rule
             }
 
             $after = [];
+
             foreach ([...$group['after'], ...$group['trailing']] as $index) {
                 foreach ($this->commentLines($comments[$index]['text'], $comments[$index]['kind']) as $line) {
                     $after[] = $line;
@@ -122,12 +152,14 @@ final class DocblocksAndCommentsRule implements Rule
             $message           = $standaloneIndices === []
                 ? 'Trailing comments are not allowed.'
                 : 'Comments next to a docblock must be merged into the docblock.';
+            $normalized  = $this->docblockNormalizer->normalize($contentLines);
+            $mergedLines = $this->buildMergedLines($normalized, $before, $after);
 
             $issue = Issue::new($message, $comments[$firstIndex]['trivia']->span)
                 ->withHelp('Merge the comment into the adjacent docblock.')
                 ->withEdit(TextEdit::replace(
                     $comment['trivia']->span,
-                    $this->mergeIntoDocblock($comment['text'], $indent, $before, $after),
+                    $this->docblockNormalizer->render($mergedLines, $indent),
                 ));
 
             foreach ($standaloneIndices as $index) {
@@ -155,7 +187,6 @@ final class DocblocksAndCommentsRule implements Rule
      * @param list<array{trivia: Trivia, start: int, end: int, text: string, kind: TriviaKind}> $comments
      * @param array<int, true>                                                                    $commentStarts
      * @param array<int, true>                                                                    $handled
-     *
      * @return null|array{before: list<int>, after: list<int>, trailing: list<int>}
      */
     private function docblockGroup(
@@ -437,19 +468,21 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         if ($kind === TriviaKind::DocBlockComment) {
-            return $this->docblockLines($text);
+            return $this->trimBlankLines($this->docblockNormalizer->contentLines($text));
         }
 
         return $this->normalizeCommentBody(substr($text, 2, -2));
     }
 
     /**
+     * @param list<string> $existing
      * @param list<string> $before
      * @param list<string> $after
+     * @return list<string>
      */
-    private function mergeIntoDocblock(string $docblock, string $indent, array $before, array $after): string
+    private function buildMergedLines(array $existing, array $before, array $after): array
     {
-        $existing = $this->docblockLines($docblock);
+        $existing = $this->trimBlankLines($existing);
         $lines    = [];
 
         if ($before !== []) {
@@ -476,21 +509,27 @@ final class DocblocksAndCommentsRule implements Rule
             $lines[] = $line;
         }
 
-        $output = "/**\n";
-
-        foreach ($lines as $line) {
-            $output .= $indent . ($line === '' ? ' *' : ' * ' . $line) . "\n";
-        }
-
-        return $output . $indent . ' */';
+        return $lines;
     }
 
     /**
+     * @param list<string> $lines
      * @return list<string>
      */
-    private function docblockLines(string $docblock): array
+    private function trimBlankLines(array $lines): array
     {
-        return $this->normalizeCommentBody(substr($docblock, 3, -2));
+        $start = 0;
+        $end   = count($lines);
+
+        while ($start < $end && trim($lines[$start]) === '') {
+            $start++;
+        }
+
+        while ($end > $start && trim($lines[$end - 1]) === '') {
+            $end--;
+        }
+
+        return array_slice($lines, $start, $end - $start);
     }
 
     /**

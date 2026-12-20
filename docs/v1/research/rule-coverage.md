@@ -12,7 +12,7 @@ pairs exercised against the shipped root `mago.toml` by `test/Unit/FormatTest.ph
 
 | Rule code | Laminas / PHPCS standard reference | Corpus fixture(s) | Autofix fixture(s) |
 | --- | --- | --- | --- |
-| `laminas/docblocks-and-comments` | `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode`; Laminas docblock grouping | `test/corpus/src/DocblocksAndCommentsCase.php` | `test/autofix/docblocks-and-comments` |
+| `laminas/docblocks-and-comments` | `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode`; `SlevomatCodingStandard.Commenting.DocCommentSpacing`; Laminas docblock grouping | `test/corpus/src/DocblocksAndCommentsCase.php`, `test/corpus/src/DocblockAnnotationGroupsCase.php` | `test/autofix/docblocks-and-comments` |
 | `laminas/alphabetically-sorted-traits` | `WebimpressCodingStandard.Classes.AlphabeticallySortedTraits`; `PSR12.Traits.UseDeclaration` | `test/corpus/src/AlphabeticallySortedTraitsCase.php` | `test/autofix/alphabetically-sorted-traits` |
 | `laminas/docblock-tag-case` | `WebimpressCodingStandard.Commenting.TagCase` | `test/corpus/src/DocblockTagCase.php` | `test/autofix/docblock-tag-case` |
 | `laminas/elseif-keyword` | `PSR2.ControlStructures.ElseIfDeclaration` | `test/corpus/src/ElseIfCase.php` | `test/autofix/elseif-keyword` |

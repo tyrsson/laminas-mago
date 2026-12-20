@@ -107,7 +107,6 @@ final class SingleTraitUseRule implements Rule
 
     /**
      * @param list<Node> $identifiers
-     *
      * @return list<TextEdit>|null
      */
     private function buildEdits(LintContext $context, Node $keyword, array $identifiers): ?array

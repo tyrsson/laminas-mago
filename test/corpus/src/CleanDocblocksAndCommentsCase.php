@@ -24,4 +24,22 @@ class CleanDocblocksAndCommentsCase
          */
         $value = 4;
     }
+
+    /**
+     * Summary.
+     *
+     * @internal
+     *
+     * @param array{
+     *     key: string,
+     * } $options
+     * @return int
+     * @throws \RuntimeException
+     *
+     * @dataProvider provider
+     */
+    public function normalizedDocblock(array $options): int
+    {
+        return 0;
+    }
 }

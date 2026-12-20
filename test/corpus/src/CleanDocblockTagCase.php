@@ -14,6 +14,7 @@ final class CleanDocblockTagCase
      *
      * @param string $value
      * @return void
+     *
      * @inheritDoc
      * @dataProvider provideValues
      * @coversDefaultClass CleanDocblockTagCase
