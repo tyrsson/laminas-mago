@@ -157,8 +157,24 @@ prefer-self = { enabled = true }
 # Comments and whitespace.
 no-empty-comment = { enabled = true, level = "help" }
 no-hash-comment = { enabled = true }
+no-hash-emoji = { enabled = true }
 no-trailing-space = { enabled = true, level = "help" }
 valid-docblock = { enabled = true, level = "help" }
+missing-docs = { enabled = false }
+
+# Security and safety.
+no-debug-symbols = { enabled = true, level = "help" }
+no-error-control-operator = { enabled = true }
+no-eval = { enabled = true }
+no-ffi = { enabled = true }
+no-ini-set = { enabled = true }
+no-insecure-comparison = { enabled = true }
+no-literal-password = { enabled = true }
+no-request-variable = { enabled = true }
+no-unsafe-finally = { enabled = true }
+require-preg-quote-delimiter = { enabled = true }
+sensitive-parameter = { enabled = true }
+tainted-data-to-sink = { enabled = true }
 
 # Generic.PHP.ForbiddenFunctions and Generic.PHP.SAPIUsage from the Laminas ruleset.
 disallowed-functions = { enabled = true, functions = [
@@ -209,19 +225,11 @@ loop-does-not-iterate = { enabled = false }
 no-alias-function = { enabled = false }
 no-assign-in-condition = { enabled = false }
 no-boolean-flag-parameter = { enabled = false }
-no-debug-symbols = { enabled = false }
 no-duplicate-match-arm = { enabled = false }
 no-else-clause = { enabled = false }
 no-empty = { enabled = false }
 no-empty-catch-clause = { enabled = false }
-no-error-control-operator = { enabled = false }
-no-eval = { enabled = false }
-no-ffi = { enabled = false }
-no-hash-emoji = { enabled = false }
-no-ini-set = { enabled = false }
-no-insecure-comparison = { enabled = false }
 no-isset = { enabled = false }
-no-literal-password = { enabled = false }
 no-missing-format-argument = { enabled = false }
 no-multi-assignments = { enabled = false }
 no-nested-ternary = { enabled = false }
@@ -241,12 +249,10 @@ no-redundant-nullsafe = { enabled = false }
 no-redundant-readonly = { enabled = false }
 no-redundant-write-visibility = { enabled = false }
 no-redundant-yield-from = { enabled = false }
-no-request-variable = { enabled = false }
 no-self-assignment = { enabled = false }
 no-shorthand-ternary = { enabled = false }
 no-sprintf-concat = { enabled = false }
 no-underscore-class = { enabled = false }
-no-unsafe-finally = { enabled = false }
 no-unused-return-value = { enabled = false }
 no-variable-variable = { enabled = false }
 no-void-reference-return = { enabled = false }
@@ -257,15 +263,12 @@ prefer-null-coalescing-assignment = { enabled = false }
 prefer-static-closure = { enabled = false }
 prefer-while-loop = { enabled = false }
 readable-literal = { enabled = false }
-require-preg-quote-delimiter = { enabled = false }
-sensitive-parameter = { enabled = false }
 str-contains = { enabled = false }
 strict-behavior = { enabled = false }
 str-starts-with = { enabled = false }
 suspicious-explode-arguments = { enabled = false }
 tagged-fixme = { enabled = false }
 tagged-todo = { enabled = false }
-tainted-data-to-sink = { enabled = false }
 too-many-enum-cases = { enabled = false }
 too-many-methods = { enabled = false }
 too-many-properties = { enabled = false }

@@ -145,7 +145,7 @@ Status values:
 | `Generic.Formatting.SpaceAfterNot` | Formatter `space-after-logical-not-unary-prefix-operator = true` | Exact. |
 | `Squiz.WhiteSpace.CastSpacing` (PSR baseline) | Extension rule `laminas/no-whitespace-in-cast` | Covered by the repository extension with an autofix. Built-in Mago 1.66.2 preserves `( int )`. |
 | `SlevomatCodingStandard.Functions.UnusedInheritedVariablePassedToClosure` | `no-unused-closure-capture` | Exact. |
-| `PEAR.Commenting.InlineComment` | `no-hash-comment`; formatter converts `#` to `//` | Approximate. Hash comments are reported and normalized. |
+| `PEAR.Commenting.InlineComment` | `no-hash-comment`, `no-hash-emoji`; formatter converts `#` to `//` | Approximate. Hash and emoji-hash comments are reported, and hash comments are normalized. |
 | `SlevomatCodingStandard.Commenting.EmptyComment` | `no-empty-comment` | Exact. |
 | `SlevomatCodingStandard.Commenting.DisallowCommentAfterCode` | Extension rule `laminas/allow-only-well-formed-comments` | Covered by the repository extension with a safe autofix. Trailing comments are moved above the code, or merged into an adjacent docblock. Standalone `//` comments adjacent to a docblock are also merged into the docblock. It coexists with `valid-docblock`, which validates the resulting docblock syntax. |
 | `Squiz.Commenting.FunctionComment` (most messages excluded) | `valid-docblock` | Partial. `valid-docblock` is enabled and checks malformed inline docblock syntax such as unclosed `{@see}` tags. It does not cover the Laminas FunctionComment tag and type rules, and it reports at Note level. It overlaps `laminas/allow-only-well-formed-comments` only on docblock text; that rule owns placement and comment merging. |
