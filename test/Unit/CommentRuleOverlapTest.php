@@ -35,7 +35,7 @@ final class CommentRuleOverlapTest extends TestCase
                 'lint',
                 'input.php',
                 '--only',
-                'laminas/allow-only-well-formed-comments',
+                'laminas/docblocks-and-comments',
                 '--fix',
             ]);
 
@@ -61,7 +61,7 @@ final class CommentRuleOverlapTest extends TestCase
                 'lint',
                 'input.php',
                 '--only',
-                'laminas/allow-only-well-formed-comments',
+                'laminas/docblocks-and-comments',
                 '--reporting-format=medium',
             ]);
 
