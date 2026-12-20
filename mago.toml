@@ -139,6 +139,7 @@ no-goto = { enabled = true }
 no-shell-execute-string = { enabled = true }
 no-null-property-init = { enabled = true }
 no-empty-loop = { enabled = true }
+no-noop = { enabled = true }
 no-unused-closure-capture = { enabled = true }
 block-statement = { enabled = true }
 switch-continue-to-break = { enabled = true }
@@ -151,11 +152,13 @@ no-redundant-parentheses = { enabled = true }
 no-redundant-string-concat = { enabled = true }
 inline-variable-return = { enabled = true }
 no-literal-namespace-string = { enabled = true }
+prefer-self = { enabled = true }
 
 # Comments and whitespace.
 no-empty-comment = { enabled = true }
 no-hash-comment = { enabled = true }
 no-trailing-space = { enabled = true }
+valid-docblock = { enabled = true }
 
 # Generic.PHP.ForbiddenFunctions and Generic.PHP.SAPIUsage from the Laminas ruleset.
 disallowed-functions = { enabled = true, functions = [
@@ -183,7 +186,7 @@ disallowed-functions = { enabled = true, functions = [
     { name = "php_sapi_name", help = "Use the PHP_SAPI constant instead." },
 ] }
 
-# Mago defaults disabled because they are not part of the Laminas coding standard.
+# Mago defaults disabled because they are not part of, or are redundant with, the Laminas coding standard.
 assert-description = { enabled = false }
 braced-string-interpolation = { enabled = false }
 combine-consecutive-issets = { enabled = false }
@@ -222,7 +225,7 @@ no-literal-password = { enabled = false }
 no-missing-format-argument = { enabled = false }
 no-multi-assignments = { enabled = false }
 no-nested-ternary = { enabled = false }
-no-noop = { enabled = false }
+
 no-php-tag-terminator = { enabled = false }
 no-protected-in-final = { enabled = false }
 no-redundant-binary-string-prefix = { enabled = false }
@@ -266,7 +269,6 @@ tainted-data-to-sink = { enabled = false }
 too-many-enum-cases = { enabled = false }
 too-many-methods = { enabled = false }
 too-many-properties = { enabled = false }
-valid-docblock = { enabled = false }
 
 [analyzer]
 minimum-fail-level = "Help"
