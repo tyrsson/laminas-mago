@@ -100,6 +100,7 @@ They were not part of the legacy Laminas 3 PSR-12 ruleset.
 | GAP-24 | Medium | Enum case declarations are not required to use PascalCase | PER-CS 3 section 9; Laminas 4 guide | `case hearts = 'H';` passes lint, analyze and format unchanged. Covered by repository extension rule `laminas/enum-case-pascal-case`, which reports only; renaming an enum case can break references so no autofix is emitted. Mago format already places cases on their own lines | Implemented in extension; upstream rule optional |
 | GAP-25 | Medium | Anonymous class with no arguments keeps empty `()` instead of omitting it | PER-CS 3 section 8; Laminas 4 guide | Formatter normalizes `new class () {}` to `new class() {}`, keeps `new class() {}`, and leaves `new class {}` without adding `()`. Covered by repository extension rule `laminas/anonymous-class-parentheses` with a safe autofix that removes the empty parentheses and normalizes the surrounding spacing | Implemented in extension; upstream formatter rule optional |
 | GAP-26 | Medium | Long compound union and intersection types are not split across lines at the type operator | PER-CS 3 section 2.5; Laminas 4 guide | Formatter leaves a long `ReflectionObject\|ReflectionClass\|...\|null` declaration over the 120-column soft limit on one line instead of splitting at `\|` / `&` | Upstream formatter |
+| GAP-29 | Medium | Inline `@var` doc comments are not validated | `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | Built-in Mago 1.66.2 lint, analyze, and format accept invalid inline `@var` formats, `/* @var */` comments, missing variables, and non-assignment variables. Covered by repository extension rule `laminas/inline-doc-comment-declaration`, including safe autofixes for reversed declarations and `/* */` comment types | Implemented in extension; upstream rule optional |
 
 ## Closed by PER-CS 3 / Laminas 4 alignment
 
@@ -113,7 +114,6 @@ They were not part of the legacy Laminas 3 PSR-12 ruleset.
 These are listed in the rule matrix as uncovered or partially covered, but still need a focused
 reproduction before adding them to the confirmed list:
 
-- `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration`
 - Residual checks from `Squiz.Commenting.FunctionComment` that were not excluded by the Laminas ruleset
 - `SlevomatCodingStandard.TypeHints.PropertyTypeHint` non-nullable typed property with `= null`
 - `WebimpressCodingStandard.Formatting.Reference` redundant reference operator before `new`

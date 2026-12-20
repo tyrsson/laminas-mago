@@ -13,6 +13,7 @@ use Laminas\MagoExtension\Linter\Rules\DocblockTagCaseRule;
 use Laminas\MagoExtension\Linter\Rules\ElseIfKeywordRule;
 use Laminas\MagoExtension\Linter\Rules\EnumCasePascalCaseRule;
 use Laminas\MagoExtension\Linter\Rules\ForbiddenCommentsRule;
+use Laminas\MagoExtension\Linter\Rules\InlineDocCommentDeclarationRule;
 use Laminas\MagoExtension\Linter\Rules\LowercasePhpFunctionRule;
 use Laminas\MagoExtension\Linter\Rules\MemberVisibilityRule;
 use Laminas\MagoExtension\Linter\Rules\NoEmptyStatementRule;
@@ -68,6 +69,7 @@ final class LaminasExtension
                 new ClosingBraceRule(),
                 new ForbiddenCommentsRule(),
                 new AnonymousClassParenthesesRule(),
+                new InlineDocCommentDeclarationRule(),
             ],
             analyzerPlugins: [
                 new RedundantDocblockAnnotationPlugin(),

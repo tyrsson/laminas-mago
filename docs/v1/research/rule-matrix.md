@@ -159,7 +159,7 @@ Status values:
 | `SlevomatCodingStandard.Commenting.DocCommentSpacing` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Enforces the Laminas annotation groups, blank lines between groups, description spacing and docblock edge spacing. Follows the v4 guide group order. The legacy ruleset's literal `@param\`, `@return\` and `@throws\` entries are namespace-prefix patterns that never match the plain tags, so PHPCS leaves those tags outside the group order; the extension uses the intended plain tags instead. |
 | `SlevomatCodingStandard.Commenting.ForbiddenAnnotations` | Extension rule `laminas/no-forbidden-docblock-annotations` | Covered by the repository extension with a safe autofix. Reports the Laminas forbidden PHPDoc and PHPUnit annotations, removes them, and removes docblocks left empty by the removal. |
 | `SlevomatCodingStandard.Commenting.ForbiddenComments` | Extension rule `laminas/forbidden-comments` | Covered by the repository extension. Matches the five Laminas forbidden comment patterns against docblock descriptions, single-line comments, hash comments, and block comments. |
-| `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | None | Gap. |
+| `SlevomatCodingStandard.Commenting.InlineDocCommentDeclaration` | Extension rule `laminas/inline-doc-comment-declaration` | Covered by the repository extension. Validates inline `@var` format and autofixes reversed `$variable type` declarations, reports `/* */` inline comment types with a fix to `/** */`, and checks that the named variable is adjacent and assigned, including `foreach`, `while`, `list`, array destructuring, closures, arrow functions, and `static` declarations. |
 | `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Collapses multi-line property docblocks whose only content is one annotation line, skips descriptions and compound docblocks, and leaves constants, methods, and local variables alone. |
 | `WebimpressCodingStandard.Commenting.TagCase` | Extension rule `laminas/docblock-tag-case` | Covered by the repository extension with a safe autofix for PHPDoc and PHPUnit tag case. |
 | `WebimpressCodingStandard.Commenting.Placement` | Formatter adds spacing before inline comments and normalizes simple comment placement | Partial. Verified space before a trailing comment is added; full placement cases are not enforced. |
@@ -193,14 +193,15 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   normalizing trailing and docblock-adjacent comments, docblock annotation groups, and forbidden
   docblock annotations, collapsing one-line property docblocks, requiring PascalCase enum case
   names,   enforcing canonical PHPDoc and PHPUnit tag case, rejecting forbidden comment phrases,
-  removing empty anonymous class parentheses, checking switch case termination, fall-through
-  comments, and braced case bodies, and rejecting statements after class-like, function, and method
-  closing braces.
+  removing empty anonymous class parentheses, checking inline doc comment declarations, checking
+  switch case termination, fall-through comments, and braced case bodies, and rejecting statements
+  after class-like, function, and method closing braces.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
-- Mago does not implement the remaining Laminas docblock annotation rules: inline docblock
-  declarations and useless type tags. The repository extension rule `laminas/forbidden-comments`
-  covers the forbidden comment phrases.
+- Mago does not implement the remaining Laminas docblock annotation rule: useless type tags. The
+  repository extension rules `laminas/forbidden-comments` and
+  `laminas/inline-doc-comment-declaration` cover forbidden comment phrases and inline doc comment
+  declarations.
 - `check-throws` was enabled because `check-dead-catch` does not report dead catches without it. It
   also reports undocumented thrown types, which is stricter than the PHPCS configuration. The
   `find-unused-definitions` and `memoize-properties` analyzer defaults were disabled to avoid unrelated
