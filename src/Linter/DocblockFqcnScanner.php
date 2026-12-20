@@ -7,9 +7,6 @@ namespace Laminas\MagoExtension\Linter;
 use function count;
 use function ltrim;
 use function preg_match;
-use function rtrim;
-use function str_ends_with;
-use function str_starts_with;
 use function strlen;
 use function strspn;
 use function strtolower;
@@ -17,34 +14,36 @@ use function substr;
 
 final class DocblockFqcnScanner
 {
+    private readonly DocblockLines $docblockLines;
+
+    public function __construct()
+    {
+        $this->docblockLines = new DocblockLines();
+    }
+
     /**
      * @return list<array{start: int, end: int, name: string}>
      */
     public function scan(string $docblock, int $baseOffset): array
     {
         $references = [];
-        $lines      = $this->lines($docblock, $baseOffset);
+        $lines      = $this->docblockLines->parse($docblock, $baseOffset);
         $lineCount  = count($lines);
 
         for ($lineIndex = 0; $lineIndex < $lineCount; $lineIndex++) {
-            $line    = $lines[$lineIndex];
-            $content = $line['content'];
-            $indent  = strspn($content, " \t");
-            $trimmed = substr($content, $indent);
-            $offset  = $line['offset'] + $indent;
+            $line       = $lines[$lineIndex];
+            $content    = $line['content'];
+            $indent     = strspn($content, " \t");
+            $trimmed    = substr($content, $indent);
+            $offset     = $line['contentStart'] + $indent;
+            $annotation = DocblockLines::annotationName($trimmed);
 
-            if ($trimmed === '' || $trimmed[0] !== '@') {
+            if ($annotation === null) {
                 continue;
             }
 
-            $matches = [];
-
-            if (preg_match('/^@[A-Za-z_\\\\][A-Za-z0-9_\\\\:-]*/', $trimmed, $matches) !== 1) {
-                continue;
-            }
-
-            $tag       = strtolower($matches[0]);
-            $tagLength = strlen($matches[0]);
+            $tag       = strtolower($annotation['name']);
+            $tagLength = $annotation['length'];
             $valueAt   = $tagLength + strspn($trimmed, " \t", $tagLength);
 
             if ($valueAt >= strlen($trimmed)) {
@@ -82,7 +81,7 @@ final class DocblockFqcnScanner
                     $next        = $lines[$nextLine];
                     $nextIndent  = strspn($next['content'], " \t");
                     $nextTrimmed = substr($next['content'], $nextIndent);
-                    $nextOffset  = $next['offset'] + $nextIndent;
+                    $nextOffset  = $next['contentStart'] + $nextIndent;
 
                     if ($nextTrimmed !== '' && $nextTrimmed[0] === '@') {
                         break;
@@ -122,65 +121,6 @@ final class DocblockFqcnScanner
         }
 
         return $references;
-    }
-
-    /**
-     * @return list<array{content: string, offset: int}>
-     */
-    private function lines(string $docblock, int $baseOffset): array
-    {
-        $source    = new Source($docblock);
-        $length    = $source->length;
-        $lines     = [];
-        $lineStart = 0;
-        $index     = 0;
-
-        while ($lineStart < $length) {
-            $lineEnd    = $source->lineEnd($lineStart);
-            $rawLine    = substr($docblock, $lineStart, $lineEnd - $lineStart);
-            $rawLine    = rtrim($rawLine, "\r");
-            $innerStart = 0;
-
-            if ($index === 0 && str_starts_with($rawLine, '/**')) {
-                $innerStart = 3;
-            }
-
-            $innerEnd = strlen($rawLine);
-
-            if (str_ends_with($rawLine, '*/')) {
-                $innerEnd -= 2;
-            }
-
-            $inner     = substr($rawLine, $innerStart, $innerEnd - $innerStart);
-            $innerLen  = strlen($inner);
-            $contentAt = strspn($inner, " \t");
-
-            if ($contentAt < $innerLen && $inner[$contentAt] === '*') {
-                $contentAt++;
-
-                if ($contentAt < $innerLen && $inner[$contentAt] === ' ') {
-                    $contentAt++;
-                }
-            }
-
-            $content = rtrim(substr($inner, $contentAt));
-
-            if ($content !== '') {
-                $lines[] = [
-                    'content' => $content,
-                    'offset'  => $baseOffset + $lineStart + $innerStart + $contentAt,
-                ];
-            }
-
-            if ($lineEnd >= $length) {
-                break;
-            }
-
-            $lineStart = $lineEnd + 1;
-            $index++;
-        }
-
-        return $lines;
     }
 
     private function usesLeadingTypeExpression(string $tag): bool

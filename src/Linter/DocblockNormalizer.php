@@ -11,9 +11,6 @@ use function count;
 use function in_array;
 use function ksort;
 use function ltrim;
-use function preg_match;
-use function preg_split;
-use function rtrim;
 use function str_ends_with;
 use function str_starts_with;
 use function substr;
@@ -25,6 +22,13 @@ use function usort;
  */
 final class DocblockNormalizer
 {
+    private readonly DocblockLines $docblockLines;
+
+    public function __construct()
+    {
+        $this->docblockLines = new DocblockLines();
+    }
+
     /**
      * Annotation groups in required order. A trailing backslash marks a namespace prefix such as
      * `@ORM\`; plain PHPDoc tags such as `@param` are exact matches.
@@ -43,35 +47,13 @@ final class DocblockNormalizer
      */
     public function contentLines(string $docblock): array
     {
-        $body = substr($docblock, 3, -2);
-
-        if ($body === '') {
-            return [];
-        }
-
-        $raw = preg_split('/\r\n|\r|\n/', $body);
-
-        if ($raw === false) {
-            return [];
-        }
-
         $lines = [];
 
-        foreach ($raw as $line) {
-            $line = trim($line);
-
-            if (str_starts_with($line, '*')) {
-                $line = substr($line, 1);
-
-                if (str_starts_with($line, ' ')) {
-                    $line = substr($line, 1);
-                }
-            }
-
-            $lines[] = rtrim($line);
+        foreach ($this->docblockLines->parse($docblock) as $line) {
+            $lines[] = $line['content'];
         }
 
-        if (count($raw) > 1) {
+        if (count($lines) > 1) {
             if ($lines[0] === '') {
                 array_shift($lines);
             }
@@ -154,7 +136,7 @@ final class DocblockNormalizer
      * @param list<string> $lines
      * @return list<string>
      */
-    private function trimBlankLines(array $lines): array
+    public function trimBlankLines(array $lines): array
     {
         $start = 0;
         $end   = count($lines);
@@ -201,17 +183,9 @@ final class DocblockNormalizer
 
     private function annotationName(string $line): ?string
     {
-        if ($line === '' || $line[0] !== '@') {
-            return null;
-        }
+        $annotation = DocblockLines::annotationName($line);
 
-        $matches = [];
-
-        if (preg_match('/^@[A-Za-z_\\\\][A-Za-z0-9_\\\\:-]*/', $line, $matches) !== 1) {
-            return null;
-        }
-
-        return $matches[0];
+        return $annotation['name'] ?? null;
     }
 
     /**

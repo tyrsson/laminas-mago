@@ -555,7 +555,7 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         if ($kind === TriviaKind::DocBlockComment) {
-            return $this->trimBlankLines($this->docblockNormalizer->contentLines($text));
+            return $this->docblockNormalizer->trimBlankLines($this->docblockNormalizer->contentLines($text));
         }
 
         return $this->normalizeCommentBody(substr($text, 2, -2));
@@ -569,7 +569,7 @@ final class DocblocksAndCommentsRule implements Rule
      */
     private function buildMergedLines(array $existing, array $before, array $after): array
     {
-        $existing = $this->trimBlankLines($existing);
+        $existing = $this->docblockNormalizer->trimBlankLines($existing);
         $lines    = [];
 
         if ($before !== []) {
@@ -597,26 +597,6 @@ final class DocblocksAndCommentsRule implements Rule
         }
 
         return $lines;
-    }
-
-    /**
-     * @param list<string> $lines
-     * @return list<string>
-     */
-    private function trimBlankLines(array $lines): array
-    {
-        $start = 0;
-        $end   = count($lines);
-
-        while ($start < $end && trim($lines[$start]) === '') {
-            $start++;
-        }
-
-        while ($end > $start && trim($lines[$end - 1]) === '') {
-            $end--;
-        }
-
-        return array_slice($lines, $start, $end - $start);
     }
 
     /**

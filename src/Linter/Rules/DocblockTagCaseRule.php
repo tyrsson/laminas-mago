@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Laminas\MagoExtension\Linter\Rules;
 
+use Laminas\MagoExtension\Linter\DocblockLines;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
 use Mago\Sdk\Linter\RuleDefinition;
@@ -14,16 +15,21 @@ use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\NodeKind;
 use Mago\Sdk\Syntax\TriviaKind;
 
-use function preg_match;
 use function sprintf;
 use function strlen;
-use function strpos;
 use function strspn;
 use function strtolower;
 use function substr;
 
 final class DocblockTagCaseRule implements Rule
 {
+    private readonly DocblockLines $docblockLines;
+
+    public function __construct()
+    {
+        $this->docblockLines = new DocblockLines();
+    }
+
     /** @var array<string, string> */
     private const array TAGS = [
         // PHPDoc tags.
@@ -118,69 +124,31 @@ final class DocblockTagCaseRule implements Rule
 
     private function lintDocblock(LintContext $context, string $text, int $baseOffset): void
     {
-        $length    = strlen($text);
-        $lineStart = 0;
+        foreach ($this->docblockLines->parse($text, $baseOffset) as $line) {
+            $content    = $line['content'];
+            $indent     = strspn($content, " \t");
+            $trimmed    = substr($content, $indent);
+            $annotation = DocblockLines::annotationName($trimmed);
 
-        while ($lineStart < $length) {
-            $newline = strpos($text, "\n", $lineStart);
-            $lineEnd = $newline === false ? $length : $newline;
-
-            $this->lintLine($context, $text, $baseOffset, $lineStart, $lineEnd);
-
-            if ($newline === false) {
-                return;
+            if ($annotation === null) {
+                continue;
             }
 
-            $lineStart = $newline + 1;
+            $tag       = $annotation['name'];
+            $canonical = self::TAGS[strtolower($tag)] ?? null;
+
+            if ($canonical === null || $canonical === $tag) {
+                continue;
+            }
+
+            $position = $line['contentStart'] + $indent;
+            $span     = new Span($position, $position + strlen($tag));
+
+            $context->report(
+                Issue::new(sprintf('Invalid case tag. Expected "%s", but found "%s"', $canonical, $tag), $span)
+                    ->withHelp('Replace ' . $tag . ' with ' . $canonical . '.')
+                    ->withEdit(TextEdit::replace($span, $canonical)),
+            );
         }
-    }
-
-    private function lintLine(
-        LintContext $context,
-        string $text,
-        int $baseOffset,
-        int $lineStart,
-        int $lineEnd,
-    ): void {
-        $line     = substr($text, $lineStart, $lineEnd - $lineStart);
-        $length   = strlen($line);
-        $position = strspn($line, " \t");
-
-        if ($position >= $length || substr($line, $position, 2) === '*/') {
-            return;
-        }
-
-        if (substr($line, $position, 3) === '/**') {
-            $position += 3;
-        } elseif ($line[$position] === '*') {
-            $position += 1;
-        }
-
-        $position += strspn($line, " \t", $position);
-
-        if ($position >= $length || $line[$position] !== '@') {
-            return;
-        }
-
-        $matches = [];
-
-        if (preg_match('/^@[A-Za-z][A-Za-z0-9-]*/', substr($line, $position), $matches) !== 1) {
-            return;
-        }
-
-        $tag       = $matches[0];
-        $canonical = self::TAGS[strtolower($tag)] ?? null;
-
-        if ($canonical === null || $canonical === $tag) {
-            return;
-        }
-
-        $span = new Span($baseOffset + $lineStart + $position, $baseOffset + $lineStart + $position + strlen($tag));
-
-        $context->report(
-            Issue::new(sprintf('Invalid case tag. Expected "%s", but found "%s"', $canonical, $tag), $span)
-                ->withHelp('Replace ' . $tag . ' with ' . $canonical . '.')
-                ->withEdit(TextEdit::replace($span, $canonical)),
-        );
     }
 }
