@@ -46,7 +46,7 @@ Status values:
 | Compound namespace depth | None | Gap. |
 | Declare statement formatting and strict types | `strict-types`, `space-around-assignment-in-declare = false`, `empty-line-after-opening-tag`, `empty-line-after-declare`, `combine-opening-tag-and-declare = false` | Exact for the Laminas layout. |
 | Class declaration, extends/implements wrapping, opening and closing brace rules | Formatter brace options | Approximate. Implements list wraps one interface per line after the keyword. |
-| Closing brace must not share a line with a comment or statement | None | Gap. The formatter leaves `} // comment` in place. |
+| Closing brace must not share a line with a comment or statement | Extension rules `laminas/docblocks-and-comments`, `laminas/closing-brace` | Covered by the repository extensions. The comment rule reports and moves trailing comments after closing braces above the line; the closing brace rule reports statements after class-like, function, and method closing braces. |
 | `new` always uses parentheses | `parentheses-in-new-expression = true` | Exact. |
 | Trait use declarations, one trait per use, blank line before remaining members | `separate-trait-use = true`, `separate-class-like-members = true`; extension rules `laminas/alphabetically-sorted-traits`, `laminas/single-trait-use` | Approximate. Blank line rules match. Trait ordering, grouped trait declarations, and one trait per use statement are covered by the repository extension. |
 | Property visibility, no `var`, one property or constant per declaration, no underscore prefix, space after type | Extension rules `laminas/member-visibility`, `laminas/no-var-property`, `laminas/single-property-declaration`, `laminas/single-constant-declaration`; `property-name` camel case and formatter spacing | Covered by the repository extension for visibility, `var`, and one-per-statement declarations. Naming and spacing remain with `property-name` and the formatter. |
@@ -163,7 +163,7 @@ Status values:
 | `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix. Collapses multi-line property docblocks whose only content is one annotation line, skips descriptions and compound docblocks, and leaves constants, methods, and local variables alone. |
 | `WebimpressCodingStandard.Commenting.TagCase` | Extension rule `laminas/docblock-tag-case` | Covered by the repository extension with a safe autofix for PHPDoc and PHPUnit tag case. |
 | `WebimpressCodingStandard.Commenting.Placement` | Formatter adds spacing before inline comments and normalizes simple comment placement | Partial. Verified space before a trailing comment is added; full placement cases are not enforced. |
-| `WebimpressCodingStandard.Commenting.NoInlineCommentAfterCurlyClose` | None | Gap. |
+| `WebimpressCodingStandard.Commenting.NoInlineCommentAfterCurlyClose` | Extension rule `laminas/docblocks-and-comments` | Covered by the repository extension with a safe autofix that moves trailing comments after closing braces above the line. |
 | `WebimpressCodingStandard.Formatting.Heredoc` | Formatter removes whitespace after `<<<` and indents the body | Not a gap under PER-CS 3 / Laminas 4. PR #93 drops the uppercase heredoc label rule; PER-CS 3 section 10 only requires correct start-line placement and indentation. |
 
 ## Known Mago behavior differences
@@ -192,8 +192,9 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   statement, replacing `isset` or null comparison ternaries with the null coalesce operator,
   normalizing trailing and docblock-adjacent comments, docblock annotation groups, and forbidden
   docblock annotations, collapsing one-line property docblocks, requiring PascalCase enum case
-  names, enforcing canonical PHPDoc and PHPUnit tag case, and checking switch case termination,
-  fall-through comments, and braced case bodies.
+  names, enforcing canonical PHPDoc and PHPUnit tag case, checking switch case termination,
+  fall-through comments, and braced case bodies, and rejecting statements after class-like,
+  function, and method closing braces.
 - `constant-name` reports PascalCase enum constants even though PER-CS 3 allows and recommends
   PascalCase constants in enums.
 - Mago does not implement the remaining Laminas docblock annotation rules: forbidden comments,
