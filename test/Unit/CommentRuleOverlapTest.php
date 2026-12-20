@@ -79,7 +79,7 @@ final class CommentRuleOverlapTest extends TestCase
                 '--reporting-format=medium',
             ]);
 
-            self::assertStringContainsString('note[valid-docblock]', $docblockOutput);
+            self::assertStringContainsString('help[valid-docblock]', $docblockOutput);
             self::assertStringContainsString('Unclosed inline tag', $docblockOutput);
         } finally {
             MagoTestHelper::removeWorkspace($workspace);
