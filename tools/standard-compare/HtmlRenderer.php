@@ -73,7 +73,7 @@ final class HtmlRenderer
 
         $html[] = '<section class="cards" aria-label="Summary">';
         $html[] = $this->card(
-            'Remaining deviations',
+            'Reported by PHPCS',
             $this->number((int) $summary['postErrors']),
             'Baseline: '
                 . $this->number((int) $summary['baselineErrors'])
@@ -83,7 +83,7 @@ final class HtmlRenderer
             'card-alert',
         );
         $html[] = $this->card(
-            'Files with deviations',
+            'Files reported by PHPCS',
             $this->number((int) $summary['filesWithFindings']),
             'Of ' . $this->number((int) $summary['changedFiles']) . ' files changed by the Mago run',
             '',
@@ -154,7 +154,7 @@ final class HtmlRenderer
         $html   = [];
         $html[] = '<section>';
         $html[] = '<div class="section-heading">';
-        $html[] = '<div><h2>Remaining deviations by PHPCS rule</h2>';
+        $html[] = '<div><h2>Reported by PHPCS, by rule</h2>';
         $html[] = '<p class="section-note">Each rule below is still reported by the Laminas coding standard after the Mago run. The bar length is relative to the largest remaining rule.</p></div>';
         $html[] = '<div class="category-chips">';
 
