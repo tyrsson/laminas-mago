@@ -217,7 +217,7 @@ final class NoEmptyStatementRule implements Rule
         return $block instanceof Node && $context->file->getChildren($block) === [];
     }
 
-    private function firstChildOfKind(LintContext $context, Node $parent, NodeKind $kind): ?Node
+    private function firstChildOfKind(LintContext $context, Node $parent, NodeKind $kind): Node|null
     {
         foreach ($context->file->getChildren($parent) as $child) {
             if ($child->kind === $kind) {

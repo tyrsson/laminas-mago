@@ -172,7 +172,7 @@ final class DocblockNormalizer
     /**
      * @param list<string> $lines
      */
-    private function firstAnnotationIndex(array $lines): ?int
+    private function firstAnnotationIndex(array $lines): int|null
     {
         foreach ($lines as $index => $line) {
             if ($this->annotationName($line) !== null) {
@@ -183,7 +183,7 @@ final class DocblockNormalizer
         return null;
     }
 
-    private function annotationName(string $line): ?string
+    private function annotationName(string $line): string|null
     {
         $annotation = DocblockLines::annotationName($line);
 

@@ -25,7 +25,7 @@ final class DocblockLines
     /**
      * @return AnnotationName|null
      */
-    public static function annotationName(string $content): ?array
+    public static function annotationName(string $content): array|null
     {
         if ($content === '' || $content[0] !== '@') {
             return null;

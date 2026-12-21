@@ -37,7 +37,7 @@ final class MagoTestHelper
      * @throws RandomException
      * @throws RuntimeException
      */
-    public static function createWorkspace(string $input, ?string $configuration = null): string
+    public static function createWorkspace(string $input, string|null $configuration = null): string
     {
         $workspace = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'laminas-mago-test-' . bin2hex(random_bytes(8));
 

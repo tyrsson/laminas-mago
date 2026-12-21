@@ -87,7 +87,7 @@ final class RequireNullCoalesceOperatorRule implements Rule
         Node $conditionExpression,
         Node $thenExpression,
         Node $elseExpression,
-    ): ?string {
+    ): string|null {
         $condition = $this->valueNode($context, $conditionExpression);
 
         if ($condition->kind === NodeKind::IssetConstruct) {
@@ -124,7 +124,7 @@ final class RequireNullCoalesceOperatorRule implements Rule
         Node $isset,
         Node $thenExpression,
         Node $elseExpression,
-    ): ?string {
+    ): string|null {
         /** @var list<Node> $arguments */
         $arguments = [];
 
@@ -150,7 +150,7 @@ final class RequireNullCoalesceOperatorRule implements Rule
         Node $binary,
         Node $thenExpression,
         Node $elseExpression,
-    ): ?string {
+    ): string|null {
         /** @var list<Node> $operands */
         $operands = [];
         $operator = null;
@@ -301,7 +301,7 @@ final class RequireNullCoalesceOperatorRule implements Rule
     /**
      * @param list<Node> $children
      */
-    private function firstExpression(array $children): ?Node
+    private function firstExpression(array $children): Node|null
     {
         foreach ($children as $child) {
             if ($child->kind === NodeKind::Expression) {

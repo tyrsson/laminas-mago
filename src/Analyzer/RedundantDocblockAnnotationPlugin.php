@@ -112,7 +112,7 @@ final class RedundantDocblockAnnotationPlugin implements Plugin, AfterFileAnalys
         }
     }
 
-    private function resolvedName(SourceFile $source, Node $node): ?string
+    private function resolvedName(SourceFile $source, Node $node): string|null
     {
         foreach ($source->getChildren($node) as $child) {
             if ($child->kind !== NodeKind::LocalIdentifier) {

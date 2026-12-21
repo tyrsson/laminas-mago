@@ -143,7 +143,7 @@ final class SwitchCaseRule implements Rule
         return $cases;
     }
 
-    private function caseClause(SourceFile $file, Node $case): ?Node
+    private function caseClause(SourceFile $file, Node $case): Node|null
     {
         foreach ($file->getChildren($case) as $child) {
             if ($child->kind === NodeKind::SwitchExpressionCase || $child->kind === NodeKind::SwitchDefaultCase) {
@@ -197,7 +197,7 @@ final class SwitchCaseRule implements Rule
         $context->report(Issue::new($message, $span)->withHelp($help));
     }
 
-    private function firstChild(SourceFile $file, Node $parent, NodeKind $kind): ?Node
+    private function firstChild(SourceFile $file, Node $parent, NodeKind $kind): Node|null
     {
         foreach ($file->getChildren($parent) as $child) {
             if ($child->kind === $kind) {
