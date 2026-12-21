@@ -148,7 +148,7 @@ PHPCS configuration or adds strictness that may need an upstream discussion.
 | DIFF-03 | `no-global` also flags `$GLOBALS` | The PHPCS rule only checks the `global` keyword |
 | DIFF-04 | `no-literal-namespace-string` does not verify class existence | Mago flags FQCN-shaped strings directly. Webimpress `StringClassReference` checks `class_exists`, `interface_exists` or `trait_exists` first |
 | DIFF-05 | `no-null-property-init` only covers untyped properties | It reports untyped `public $x = null;` but not a non-nullable typed property defaulting to null, which PHP itself rejects |
-| DIFF-06 | Array table alignment lacks Laminas padding limits | Mago `array-table-style-alignment = true` aligns arrays but has no `maxPadding = 50` option or the Webimpress group reset behavior |
+| DIFF-06 | Double arrow alignment lacks Laminas padding limits | `array-table-style-alignment = false` removes list-array column churn; key-value arrow alignment comes from `align-assignment-like`, which has no `maxPadding = 50` option or the Webimpress group reset behavior and avoids padding past `print-width` |
 | DIFF-07 | Use sorting semantics differ | Mago uses `alphanumeric-ascending`; Slevomat `AlphabeticallySortedUses` uses natural, case-insensitive ordering |
 | DIFF-08 | Assignment alignment grouping can differ | Mago `align-assignment-like` can split groups around multiline assignments or properties where PHPCS aligns the full consecutive block |
 | DIFF-09 | Dead-catch analyzer requires `check-throws` | `check-dead-catch` does not report without `check-throws`. Enabling `check-throws` also enforces documented thrown types, which is stricter than PHPCS |

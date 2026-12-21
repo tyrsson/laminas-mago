@@ -95,7 +95,7 @@ Status values:
 | `Generic.Arrays.ArrayIndent` | Formatter | Exact. |
 | `WebimpressCodingStandard.Arrays.TrailingArrayComma` | Formatter `trailing-comma = true` | Approximate. Adds trailing commas in multiline arrays and removes them in single-line arrays. Also adds trailing commas in other multiline structures. |
 | `WebimpressCodingStandard.Arrays.Format` | Formatter | Approximate. Bracket spacing, one element per line, closing bracket line and empty array normalization are covered. |
-| `WebimpressCodingStandard.Arrays.DoubleArrow` (`maxPadding = 50`) | Formatter `array-table-style-alignment = true` | Approximate. Alignment groups and the 50 character padding cap are not configurable in Mago. |
+| `WebimpressCodingStandard.Arrays.DoubleArrow` (`maxPadding = 50`) | Formatter `align-assignment-like = true` | Approximate. Key-value arrow alignment is controlled by `align-assignment-like`, not `array-table-style-alignment`. Mago avoids padding lines beyond `print-width`, so long entries split into alignment groups, and the 50 character padding cap is not configurable. |
 | `SlevomatCodingStandard.PHP.ShortList` | Extension rule `laminas/short-list-syntax` | Covered by the repository extension with an autofix. |
 | `WebimpressCodingStandard.WhiteSpace.Namespace` | Formatter | Exact. |
 | `WebimpressCodingStandard.WhiteSpace.NamespaceSeparator` | Formatter | Exact. |
@@ -230,7 +230,8 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
   `true`; this is a temporary divergence until Laminas decides which Laminas 3 extras carry into the
   Laminas 4 ruleset.
 - Set `end-of-line = "lf"` and kept `space-after-logical-not-unary-prefix-operator = true`,
-  `align-assignment-like = true`, `array-table-style-alignment = true` and `trailing-comma = true` to
-  match the Laminas additions and PER-CS 3 rules.
+  `align-assignment-like = true` and `trailing-comma = true` to match the Laminas additions and
+  PER-CS 3 rules. Set `array-table-style-alignment = false` because table column padding in list
+  arrays is not required by the Laminas standard and only adds diff churn.
 - Replaced the Webware guard and analyzer doctrine with the targeted analyzer checks listed in the
   matrix above.
