@@ -128,7 +128,6 @@ PER-CS 3 additions still needing focused full-surface verification:
   (PER-CS 3.1 sections 6.2 and 6.4) are deferred: both are PHP 8.5-only syntax and the
   configuration targets PHP 8.3, so Laminas code will not use them yet.
 - Anonymous class attributes starting on the line after `new` (PER-CS 3.1 section 8)
-- Attribute blocks split into separate blocks when the list is multiline (PER-CS 3 section 12.3)
 - Non-public enum methods and constants requiring `private` instead of `protected` (PER-CS 3
   section 9); Mago `no-protected-in-final` is a candidate but also checks final classes
 - Unused private methods, constants and properties must be removed (new Laminas 4 additional rule in

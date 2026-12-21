@@ -63,6 +63,7 @@ parentheses-around-new-in-member-access = false
 parentheses-in-exit-and-die = true
 parentheses-in-attribute = true
 attributes-order = "alphanumeric-ascending"
+separate-attributes = true
 parameter-attribute-on-new-line = true
 space-after-cast-unary-prefix-operators = true
 space-after-reference-unary-prefix-operator = false
