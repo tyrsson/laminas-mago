@@ -310,7 +310,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     /**
      * @return NamespaceContext
      */
-    private function newNamespaceContext(string $name, int $start, int $end, ?Node $node): array
+    private function newNamespaceContext(string $name, int $start, int $end, Node|null $node): array
     {
         return [
             'name'                => $name,
@@ -330,7 +330,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     /**
      * @param array<int, NamespaceContext> $contexts
      */
-    private function contextIndexAt(array $contexts, int $offset): ?int
+    private function contextIndexAt(array $contexts, int $offset): int|null
     {
         if (count($contexts) === 1 && $contexts[0]['node'] === null) {
             return 0;
@@ -638,7 +638,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
         SourceFile $file,
         Source $source,
         array $namespaceContext,
-    ): ?TextEdit {
+    ): TextEdit|null {
         $imports = array_values($namespaceContext['newImports']);
         usort($imports, static fn(string $first, string $second): int => strcasecmp($first, $second));
 
@@ -689,7 +689,7 @@ final class NoFullyQualifiedDocblockClassLikeRule implements Rule
     /**
      * @param NamespaceContext $namespaceContext
      */
-    private function headerAnchorEnd(SourceFile $file, array $namespaceContext): ?int
+    private function headerAnchorEnd(SourceFile $file, array $namespaceContext): int|null
     {
         $namespaceNode = $namespaceContext['node'];
 

@@ -55,7 +55,7 @@ final class AnonymousClassParenthesesRule implements Rule
         }
     }
 
-    private function argumentList(SourceFile $file, Node $anonymousClass): ?Node
+    private function argumentList(SourceFile $file, Node $anonymousClass): Node|null
     {
         foreach ($file->getChildren($anonymousClass) as $child) {
             if ($child->kind === NodeKind::PartialArgumentList) {
@@ -66,7 +66,7 @@ final class AnonymousClassParenthesesRule implements Rule
         return null;
     }
 
-    private function removeParentheses(SourceFile $file, int $start, int $end): ?TextEdit
+    private function removeParentheses(SourceFile $file, int $start, int $end): TextEdit|null
     {
         foreach ($file->getTrivia() as $trivia) {
             if ($trivia->span->start >= $start && $trivia->span->end <= $end) {

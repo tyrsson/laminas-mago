@@ -34,7 +34,7 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
 
     public string $name;
 
-    public ?string $optionalLabel;
+    public string|null $optionalLabel;
 
     public int $counter = 0;
 
@@ -44,7 +44,7 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
 
     private int $privateCounter = 0;
 
-    public function __construct(string $name, ?string $optionalLabel = null)
+    public function __construct(string $name, string|null $optionalLabel = null)
     {
         $this->name          = $name;
         $this->optionalLabel = $optionalLabel;
@@ -224,7 +224,7 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
         }
     }
 
-    public function hashSecret(string $message, #[SensitiveParameter] string $secret): string
+    public function hashSecret(string $message, #[SensitiveParameter()] string $secret): string
     {
         return hash('sha256', $message . $secret);
     }
@@ -251,7 +251,7 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
      *     final: string,
      * }
      */
-    #[Override]
+    #[Override()]
     public function jsonSerialize(): array
     {
         return [
@@ -264,7 +264,7 @@ final class AllRulesExample extends AbstractAllRulesExample implements JsonSeria
         ];
     }
 
-    #[Override]
+    #[Override()]
     public function __toString(): string
     {
         return $this->name;

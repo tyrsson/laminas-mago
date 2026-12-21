@@ -22,7 +22,7 @@ final class ExtensionRulesExample
      *
      * @param array{int, int} $items
      */
-    public function describe(array $items, ?string $fallback = null): string
+    public function describe(array $items, string|null $fallback = null): string
     {
         [$first, $second] = $items;
         $label = $fallback ?? self::FALLBACK;

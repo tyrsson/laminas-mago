@@ -90,7 +90,7 @@ final class SingleTraitUseRule implements Rule
         $context->report($issue);
     }
 
-    private function isPlainUse(LintContext $context, ?Node $specification): bool
+    private function isPlainUse(LintContext $context, Node|null $specification): bool
     {
         if (! $specification instanceof Node) {
             return false;
@@ -109,7 +109,7 @@ final class SingleTraitUseRule implements Rule
      * @param list<Node> $identifiers
      * @return list<TextEdit>|null
      */
-    private function buildEdits(LintContext $context, Node $keyword, array $identifiers): ?array
+    private function buildEdits(LintContext $context, Node $keyword, array $identifiers): array|null
     {
         $contents   = $context->file->contents;
         $lineStart  = strrpos(substr($contents, 0, $keyword->span->start), "\n");

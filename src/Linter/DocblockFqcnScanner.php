@@ -252,7 +252,7 @@ final class DocblockFqcnScanner
         ];
     }
 
-    private function previousNonWhitespace(string $content, int $index, int $start): ?string
+    private function previousNonWhitespace(string $content, int $index, int $start): string|null
     {
         for ($position = $index - 1; $position >= $start; $position--) {
             if ($content[$position] !== ' ' && $content[$position] !== "\t") {
@@ -273,7 +273,7 @@ final class DocblockFqcnScanner
         int $end,
         int $contentOffset,
         array &$references,
-        ?array $offsetMap = null,
+        array|null $offsetMap = null,
     ): void {
         $index = $start;
 

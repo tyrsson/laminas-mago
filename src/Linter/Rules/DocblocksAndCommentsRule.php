@@ -295,7 +295,7 @@ final class DocblocksAndCommentsRule implements Rule
         array $commentStarts,
         int $docIndex,
         array $handled,
-    ): ?array {
+    ): array|null {
         $contents = $source->contents;
         $count    = count($comments);
         $before   = [];

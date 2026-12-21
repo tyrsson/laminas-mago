@@ -392,8 +392,8 @@ final class InlineDocCommentDeclarationRule implements Rule
         LintContext $context,
         int $commentStart,
         string $variable,
-        ?string $previous,
-        ?string $next,
+        string|null $previous,
+        string|null $next,
     ): void {
         $previousResult = $previous === null ? self::RESULT_MISSING : $this->lineResult($previous, $variable);
 
@@ -577,7 +577,7 @@ final class InlineDocCommentDeclarationRule implements Rule
     /**
      * @param list<string> $lines
      */
-    private function previousCodeLine(array $lines, int $line): ?string
+    private function previousCodeLine(array $lines, int $line): string|null
     {
         $index = $line - 1;
 
@@ -611,7 +611,7 @@ final class InlineDocCommentDeclarationRule implements Rule
     /**
      * @param list<string> $lines
      */
-    private function nextCodeLine(array $lines, int $line): ?string
+    private function nextCodeLine(array $lines, int $line): string|null
     {
         $index = $line + 1;
         $count = count($lines);

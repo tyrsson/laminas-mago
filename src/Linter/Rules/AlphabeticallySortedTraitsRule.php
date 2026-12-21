@@ -182,7 +182,7 @@ final class AlphabeticallySortedTraitsRule implements Rule
      * @param list<array{name: string, sortKey: string, keyword: Node, node: Node, member: int}> $uses
      * @return list<TextEdit>|null
      */
-    private function groupedEdits(LintContext $context, array $uses): ?array
+    private function groupedEdits(LintContext $context, array $uses): array|null
     {
         $contents  = $context->file->contents;
         $source    = new Source($contents);
@@ -284,7 +284,7 @@ final class AlphabeticallySortedTraitsRule implements Rule
         return trim($between) === '' && substr_count($between, "\n") === 1;
     }
 
-    private function firstChild(LintContext $context, Node $parent, NodeKind $kind): ?Node
+    private function firstChild(LintContext $context, Node $parent, NodeKind $kind): Node|null
     {
         foreach ($context->file->getChildren($parent) as $child) {
             if ($child->kind === $kind) {
