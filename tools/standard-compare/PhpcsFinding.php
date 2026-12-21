@@ -13,8 +13,8 @@ final class PhpcsFinding
         public readonly string $source,
         public readonly string $message,
         public readonly string $type,
-        public readonly bool $fixable,
-    ) {}
+    ) {
+    }
 
     public function fileAndSourceKey(): string
     {

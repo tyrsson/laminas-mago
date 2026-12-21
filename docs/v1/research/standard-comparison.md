@@ -30,8 +30,8 @@ Options:
 
 ## Report sections
 
-- **Summary cards**: remaining PHPCS deviations before and after Mago, files touched, signal hunks,
-  total diff churn and whitespace-only churn.
+- **Summary cards**: remaining PHPCS deviations before and after Mago, files touched, noise-only
+  files, signal hunks, total diff churn and whitespace-only churn.
 - **Remaining deviations by PHPCS rule**: each rule still reported after the Mago run, its count,
   mapped Mago equivalent and matrix status from `rule-matrix.md`, and expandable locations.
 - **Changed files**: per-file findings, signal hunks, collapsed noise hunks, substantive churn and

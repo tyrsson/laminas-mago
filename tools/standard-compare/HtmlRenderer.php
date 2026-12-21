@@ -83,16 +83,16 @@ final class HtmlRenderer
             'card-alert',
         );
         $html[] = $this->card(
-            'Fixable deviations',
-            $this->number((int) $summary['postFixable']),
-            'Of ' . $this->number((int) $summary['postErrors']) . ' remaining PHPCS findings',
-            'card-alert',
-        );
-        $html[] = $this->card(
             'Files with deviations',
             $this->number((int) $summary['filesWithFindings']),
             'Of ' . $this->number((int) $summary['changedFiles']) . ' files changed by the Mago run',
             '',
+        );
+        $html[] = $this->card(
+            'Noise-only files',
+            $this->number((int) $summary['noiseOnlyFiles']),
+            'Changed files with no remaining standard findings',
+            'card-muted',
         );
         $html[] = $this->card(
             'Signal hunks',
