@@ -30,13 +30,15 @@ closure-brace-style = "same_line"
 function-brace-style = "next_line"
 method-brace-style = "next_line"
 classlike-brace-style = "always_next_line"
+# Temporary legacy Laminas target while the Laminas 4 extra rules are undecided.
+# PER-CS 3 sets these to true; legacy Laminas requires multiline empty bodies.
 inline-empty-control-braces = false
-inline-empty-closure-braces = true
-inline-empty-function-braces = true
-inline-empty-method-braces = true
-inline-empty-constructor-braces = true
-inline-empty-classlike-braces = true
-inline-empty-anonymous-class-braces = true
+inline-empty-closure-braces = false
+inline-empty-function-braces = false
+inline-empty-method-braces = false
+inline-empty-constructor-braces = false
+inline-empty-classlike-braces = false
+inline-empty-anonymous-class-braces = false
 method-chain-breaking-style = "next_line"
 first-method-chain-on-new-line = true
 preserve-breaking-member-access-chain = true
