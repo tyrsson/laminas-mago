@@ -29,7 +29,8 @@ final class RuleMatrixRow
         public readonly string $equivalent,
         public readonly string $status,
         public readonly string $category,
-    ) {}
+    ) {
+    }
 }
 
 final class RuleMatrix
@@ -39,7 +40,8 @@ final class RuleMatrix
      */
     private function __construct(
         private readonly array $rows,
-    ) {}
+    ) {
+    }
 
     public static function fromFile(string $path): self
     {

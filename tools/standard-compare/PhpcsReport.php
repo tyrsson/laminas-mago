@@ -21,12 +21,13 @@ final class PhpcsReport
 {
     /**
      * @param list<PhpcsFinding> $findings
-     * @param array{errors: int, warnings: int, fixable: int} $totals
+     * @param array{errors: int, warnings: int} $totals
      */
     private function __construct(
         public readonly array $findings,
         public readonly array $totals,
-    ) {}
+    ) {
+    }
 
     public static function fromFile(string $path): self
     {
@@ -74,7 +75,6 @@ final class PhpcsReport
                     source: $source,
                     message: (string) ($message['message'] ?? ''),
                     type: (string) ($message['type'] ?? ''),
-                    fixable: (bool) ($message['fixable'] ?? false),
                 );
             }
         }
@@ -86,7 +86,6 @@ final class PhpcsReport
             totals: [
                 'errors'   => (int) ($totals['errors'] ?? 0),
                 'warnings' => (int) ($totals['warnings'] ?? 0),
-                'fixable'  => (int) ($totals['fixable'] ?? 0),
             ],
         );
     }

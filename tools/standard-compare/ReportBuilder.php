@@ -14,7 +14,8 @@ final class ReportBuilder
 {
     public function __construct(
         private readonly RuleMatrix $matrix,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, DiffFile> $diff
@@ -179,7 +180,6 @@ final class ReportBuilder
                 'postErrors'         => $postErrors,
                 'postErrorsOnly'     => $post->totals['errors'],
                 'postWarnings'       => $post->totals['warnings'],
-                'postFixable'        => $post->totals['fixable'],
                 'netDeviation'       => $postErrors - $baselineErrors,
                 'baselineFiles'      => count($baselineByFile),
                 'postFiles'          => count($postByFile),

@@ -22,7 +22,8 @@ final class DiffLine
         public readonly string $content,
         public readonly ?int $oldLine,
         public readonly ?int $newLine,
-    ) {}
+    ) {
+    }
 }
 
 final class DiffHunk
@@ -36,7 +37,8 @@ final class DiffHunk
         public readonly int $newStart,
         public readonly int $newCount,
         public readonly array $lines,
-    ) {}
+    ) {
+    }
 
     public function touchesLines(array $lineNumbers): bool
     {
@@ -74,7 +76,8 @@ final class DiffFile
     public function __construct(
         public readonly string $path,
         public readonly array $hunks,
-    ) {}
+    ) {
+    }
 
     /**
      * @return array<int, true>
