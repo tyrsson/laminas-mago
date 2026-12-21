@@ -26,7 +26,7 @@ Status values:
 | PER-CS 3 / PHPCS check | Mago equivalent | Status and notes |
 | --- | --- | --- |
 | PER-CS 3 formatting (indent, braces, control structures, operators, closures, anonymous classes, method and call spacing) | `[formatter]` with `preset = "default"` and the explicit PER-CS options | Approximate. Mago uses `): ReturnType {` for broken signatures and puts broken chains and binary operators on the next line. |
-| Empty class, function, method, constructor and closure bodies use same-line `{}`; empty closures MUST use same-line `{}` | `inline-empty-closure-braces = true`, `inline-empty-function-braces = true`, `inline-empty-method-braces = true`, `inline-empty-constructor-braces = true`, `inline-empty-classlike-braces = true`, `inline-empty-anonymous-class-braces = true` | Exact for empty bodies under PER-CS 3. Legacy PSR-12/Laminas 3 required the closing brace on its own line. `inline-empty-control-braces` stays `false`. |
+| Empty class, function, method, constructor and closure bodies use same-line `{}`; empty closures MUST use same-line `{}` | `inline-empty-closure-braces = false`, `inline-empty-function-braces = false`, `inline-empty-method-braces = false`, `inline-empty-constructor-braces = false`, `inline-empty-classlike-braces = false`, `inline-empty-anonymous-class-braces = false` | Temporary divergence from PER-CS 3, which sets these options to `true`. The config keeps empty class-like, function, method, constructor, closure and anonymous class bodies multiline to match the legacy Laminas standard until the decision on carrying Laminas 3 extras into the Laminas 4 ruleset is made. `inline-empty-control-braces` stays `false`. |
 | Trailing commas in every multiline list and no trailing comma in single-line lists | `trailing-comma = true` | Exact. Covers arrays, argument lists, parameter lists, closure use lists and other multiline lists. |
 | New class member access without parentheses around `new`, `exit()`/`die()` parentheses, no empty attribute `()`, `fn()` and `function ()` spacing | `parentheses-around-new-in-member-access = false`, `parentheses-in-new-expression = true`, `parentheses-in-exit-and-die = true`, `parentheses-in-attribute = false`, `space-before-arrow-function-parameter-list-parenthesis = false`, `space-before-closure-parameter-list-parenthesis = true` | Exact for tested examples. |
 | `?T` nullable shorthand, union/intersection type operator spacing and multiline compound type splitting | `null-type-hint = "question"` and formatter type printing | Partial. `?T` and operator spacing are covered. Long compound union and intersection types are not split at `\|` or `&` when over 120 columns, tracked as GAP-26. |
@@ -223,10 +223,12 @@ These are the main places where Mago is stricter or weaker than the Laminas PHPC
 - Removed formatter options that were Webware choices rather than Laminas rules:
   `sort-class-methods`, `always-break-named-arguments-list`, `align-named-arguments` and the
   `method-chain-breaking-style = "same_line"` override (Laminas code uses next-line chains).
-- Set `inline-empty-closure-braces`, `inline-empty-function-braces`, `inline-empty-method-braces`,
+- Kept `inline-empty-closure-braces`, `inline-empty-function-braces`, `inline-empty-method-braces`,
   `inline-empty-constructor-braces`, `inline-empty-classlike-braces` and
-  `inline-empty-anonymous-class-braces` to `true` for PER-CS 3 inline empty bodies;
-  `inline-empty-control-braces` stays `false`. Legacy Laminas 3 PSR-12 required `false` for all six.
+  `inline-empty-anonymous-class-braces` set to `false` for the legacy Laminas multiline empty
+  bodies, with `inline-empty-control-braces` also `false`. PER-CS 3 sets the six body options to
+  `true`; this is a temporary divergence until Laminas decides which Laminas 3 extras carry into the
+  Laminas 4 ruleset.
 - Set `end-of-line = "lf"` and kept `space-after-logical-not-unary-prefix-operator = true`,
   `align-assignment-like = true`, `array-table-style-alignment = true` and `trailing-comma = true` to
   match the Laminas additions and PER-CS 3 rules.

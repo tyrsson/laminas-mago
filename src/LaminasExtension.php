@@ -35,7 +35,9 @@ use Mago\Sdk\Extension;
 
 final class LaminasExtension
 {
-    private function __construct() {}
+    private function __construct()
+    {
+    }
 
     public static function create(): Extension
     {
