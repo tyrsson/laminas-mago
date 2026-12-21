@@ -1,0 +1,53 @@
+# Standard comparison reports
+
+`tools/standard-compare/compare.php` builds a reviewable HTML comparison between a Mago run and
+the current Laminas coding standard.
+
+The working tree of the target repository is treated as the post-Mago state. The `--baseline` ref
+is checked out into a temporary worktree for the baseline PHPCS run.
+
+## Usage
+
+```powershell
+php tools/standard-compare/compare.php `
+    --workspace C:\path\to\laminas-component `
+    --baseline 3.22.x `
+    --output C:\path\to\report.html
+```
+
+Options:
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `--workspace` | Current directory | Target repository with the post-Mago working tree. |
+| `--baseline` | `HEAD` | Git ref used for the baseline PHPCS run and diff. |
+| `--config` | `mago.toml` in this repository | Mago config shown in report metadata. |
+| `--standard` | `phpcs.xml`, then `phpcs.xml.dist` in the workspace | PHPCS standard for both runs. |
+| `--phpcs` | `<workspace>/vendor/bin/phpcs` | PHPCS entry point. |
+| `--paths` | `src,test` | Comma-separated paths to scan and diff. |
+| `--matrix` | `docs/v1/research/rule-matrix.md` in this repository | Rule matrix used for classification. |
+| `--output` | `standard-comparison.html` in the current directory | HTML report path. |
+
+## Report sections
+
+- **Summary cards**: remaining PHPCS deviations before and after Mago, files touched, signal hunks,
+  total diff churn and whitespace-only churn.
+- **Remaining deviations by PHPCS rule**: each rule still reported after the Mago run, its count,
+  mapped Mago equivalent and matrix status from `rule-matrix.md`, and expandable locations.
+- **Changed files**: per-file findings, signal hunks, collapsed noise hunks, substantive churn and
+  whitespace-only churn.
+- **Signal diff by file**: only diff hunks whose new-side lines overlap a remaining PHPCS finding,
+  with finding markers on the affected lines. All other hunks are omitted from this section.
+- **Collapsed noise**: changed files with no remaining standard findings.
+
+## Measurements
+
+- PHPCS findings come from the component standard ruleset on the baseline commit and the post-Mago
+  working tree.
+- Diff churn comes from `git diff --baseline`.
+- Whitespace-only churn is estimated by comparing total numstat churn with
+  `git diff --ignore-all-space --numstat`.
+- Signal hunks are diff hunks that touch at least one post-Mago PHPCS finding line. Noise hunks are
+  all other hunks.
+- Rule categories come from the mapped rule matrix row: `formatter`, `extension`, `analyzer`,
+  `gap`, `mago`, or `unmapped`.
