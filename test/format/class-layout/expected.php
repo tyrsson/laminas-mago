@@ -16,6 +16,7 @@ final class LayoutExample
         } elseif (count($items) > 1) {
             return 'multi';
         }
+
         return $this->build($items, $first);
     }
 
