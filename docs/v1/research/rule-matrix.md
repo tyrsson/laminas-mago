@@ -57,6 +57,7 @@ Status values:
 | Return type and nullable type spacing | Formatter return type and `null-type-hint = "null_pipe_last"` options | Exact for tested cases. |
 | Modifier order (`abstract`/`final`, visibility, `static`) | Formatter | Approximate. Tested `static public` normalized to `public static`. |
 | Method and function call spacing | Formatter | Exact for tested cases. |
+| Blank line before return statements | `empty-line-before-return = true` | Matches the Laminas codebase convention. Formatter inserts the blank line where absent. |
 | Control structure braces, spacing, lowercase keywords, `elseif` | `block-statement`, `lowercase-keyword`, formatter; extension rule `laminas/elseif-keyword` | Covered for `else if` by the repository extension. Built-in Mago does not report or rewrite `else if`. |
 | Multiline control conditions and boolean operator placement | `line-before-binary-operator = true`, preserve options | Approximate. Mago places boolean operators at the start of continuation lines. |
 | Switch and case indentation, terminating keyword indentation | Formatter; extension rule `laminas/switch-case` | Approximate. Formatter handles indentation. The repository extension covers case termination, fall-through comments, and no-braces case bodies. |
