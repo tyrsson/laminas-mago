@@ -25,19 +25,19 @@ final class ReportBuilder
      * @return array<string, mixed>
      */
     public function build(
-        PhpcsReport $baseline,
-        PhpcsReport $post,
+        PhpcsReport $before,
+        PhpcsReport $after,
         array $diff,
         array $numstat,
         array $whitespaceIgnoredNumstat,
         array $meta,
     ): array {
-        $postByFile     = $post->byFile();
-        $baselineByFile = $baseline->byFile();
-        $postSources    = $this->sourceSummaries($baseline, $post);
-        $categories     = [];
+        $afterByFile  = $after->byFile();
+        $beforeByFile = $before->byFile();
+        $afterSources = $this->sourceSummaries($before, $after);
+        $categories   = [];
 
-        foreach ($postSources as $source) {
+        foreach ($afterSources as $source) {
             $categories[$source['category']] = ($categories[$source['category']] ?? 0) + $source['count'];
         }
 
@@ -52,7 +52,7 @@ final class ReportBuilder
         $noiseFiles         = [];
 
         foreach ($diff as $path => $diffFile) {
-            $findings     = $postByFile[$path] ?? [];
+            $findings     = $afterByFile[$path] ?? [];
             $findingLines = $this->lineMap($findings);
             $fileSignal   = [];
             $fileNoise    = 0;
@@ -117,12 +117,12 @@ final class ReportBuilder
             }
         }
 
-        foreach (array_keys($postByFile) as $path) {
+        foreach (array_keys($afterByFile) as $path) {
             if (isset($diff[$path])) {
                 continue;
             }
 
-            $findings = $postByFile[$path];
+            $findings = $afterByFile[$path];
             $files[]  = [
                 'path'               => $path,
                 'findings'           => $findings,
@@ -168,21 +168,21 @@ final class ReportBuilder
 
         $totalChurn       = $totalAdded + $totalDeleted;
         $substantiveChurn = $substantiveAdded + $substantiveDeleted;
-        $postErrors       = $post->totals['errors'] + $post->totals['warnings'];
-        $baselineErrors   = $baseline->totals['errors'] + $baseline->totals['warnings'];
+        $afterErrors      = $after->totals['errors'] + $after->totals['warnings'];
+        $beforeErrors     = $before->totals['errors'] + $before->totals['warnings'];
 
         return [
             'meta'        => $meta,
             'summary'     => [
-                'baselineErrors'     => $baselineErrors,
-                'baselineErrorsOnly' => $baseline->totals['errors'],
-                'baselineWarnings'   => $baseline->totals['warnings'],
-                'postErrors'         => $postErrors,
-                'postErrorsOnly'     => $post->totals['errors'],
-                'postWarnings'       => $post->totals['warnings'],
-                'netDeviation'       => $postErrors - $baselineErrors,
-                'baselineFiles'      => count($baselineByFile),
-                'postFiles'          => count($postByFile),
+                'beforeErrors'       => $beforeErrors,
+                'beforeErrorsOnly'   => $before->totals['errors'],
+                'beforeWarnings'     => $before->totals['warnings'],
+                'afterErrors'        => $afterErrors,
+                'afterErrorsOnly'    => $after->totals['errors'],
+                'afterWarnings'      => $after->totals['warnings'],
+                'netDeviation'       => $afterErrors - $beforeErrors,
+                'beforeFiles'        => count($beforeByFile),
+                'afterFiles'         => count($afterByFile),
                 'changedFiles'       => count($diff),
                 'filesWithFindings'  => count($signalFiles),
                 'noiseOnlyFiles'     => count($noiseFiles),
@@ -197,7 +197,7 @@ final class ReportBuilder
                 'signalHunks'        => $signalHunks,
                 'noiseHunks'         => $totalHunks - $signalHunks,
             ],
-            'sources'     => $postSources,
+            'sources'     => $afterSources,
             'categories'  => $categories,
             'files'       => $files,
             'signalFiles' => $signalFiles,
@@ -208,17 +208,17 @@ final class ReportBuilder
     /**
      * @return list<array<string, mixed>>
      */
-    private function sourceSummaries(PhpcsReport $baseline, PhpcsReport $post): array
+    private function sourceSummaries(PhpcsReport $before, PhpcsReport $after): array
     {
-        $baselineCounts = [];
+        $beforeCounts = [];
 
-        foreach ($baseline->findings as $finding) {
-            $baselineCounts[$finding->source] = ($baselineCounts[$finding->source] ?? 0) + 1;
+        foreach ($before->findings as $finding) {
+            $beforeCounts[$finding->source] = ($beforeCounts[$finding->source] ?? 0) + 1;
         }
 
         $grouped = [];
 
-        foreach ($post->findings as $finding) {
+        foreach ($after->findings as $finding) {
             $grouped[$finding->source][] = $finding;
         }
 
@@ -232,8 +232,8 @@ final class ReportBuilder
                 $files[$finding->file] = true;
             }
 
-            $baselineCount = $baselineCounts[$source] ?? 0;
-            $count         = count($findings);
+            $beforeCount = $beforeCounts[$source] ?? 0;
+            $count       = count($findings);
 
             $summaries[] = [
                 'source'        => $source,
@@ -244,9 +244,9 @@ final class ReportBuilder
                 'status'        => $row?->status ?? '',
                 'category'      => $row?->category ?? 'unmapped',
                 'matrixRules'   => $row?->rules ?? [],
-                'baselineCount' => $baselineCount,
-                'newCount'      => max(0, $count - $baselineCount),
-                'resolvedCount' => max(0, $baselineCount - $count),
+                'beforeCount'   => $beforeCount,
+                'newCount'      => max(0, $count - $beforeCount),
+                'resolvedCount' => max(0, $beforeCount - $count),
                 'findings'      => $findings,
             ];
         }
