@@ -3,15 +3,18 @@
 `tools/standard-compare/compare.php` builds a reviewable HTML comparison between a Mago run and
 the current Laminas coding standard.
 
-The working tree of the target repository is treated as the post-Mago state. The `--baseline` ref
-is checked out into a temporary worktree for the baseline PHPCS run.
+The working tree of the target repository is treated as the after-Mago state. The `--before-ref`
+ref is checked out into a temporary worktree for the before-Mago PHPCS run.
+
+"Before Mago" and "After Mago" describe Git tree states scanned by PHPCS. No Mago baseline file or
+PHPCS suppression is involved.
 
 ## Usage
 
 ```powershell
 php tools/standard-compare/compare.php `
     --workspace C:\path\to\laminas-component `
-    --baseline 3.22.x `
+    --before-ref 3.22.x `
     --output C:\path\to\report.html
 ```
 
@@ -19,8 +22,8 @@ Options:
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `--workspace` | Current directory | Target repository with the post-Mago working tree. |
-| `--baseline` | `HEAD` | Git ref used for the baseline PHPCS run and diff. |
+| `--workspace` | Current directory | Target repository with the after-Mago working tree. |
+| `--before-ref` | `HEAD` | Git ref used for the before-Mago PHPCS run and diff. |
 | `--config` | `mago.toml` in this repository | Mago config shown in report metadata. |
 | `--standard` | `phpcs.xml`, then `phpcs.xml.dist` in the workspace | PHPCS standard for both runs. |
 | `--phpcs` | `<workspace>/vendor/bin/phpcs` | PHPCS entry point. |
@@ -42,12 +45,12 @@ Options:
 
 ## Measurements
 
-- PHPCS findings come from the component standard ruleset on the baseline commit and the post-Mago
-  working tree.
-- Diff churn comes from `git diff --baseline`.
+- PHPCS findings come from the component standard ruleset on the commit before Mago and on the
+  working tree after Mago.
+- Diff churn comes from `git diff` between `--before-ref` and the working tree.
 - Whitespace-only churn is estimated by comparing total numstat churn with
   `git diff --ignore-all-space --numstat`.
-- Signal hunks are diff hunks that touch at least one post-Mago PHPCS finding line. Noise hunks are
+- Signal hunks are diff hunks that touch at least one after-Mago PHPCS finding line. Noise hunks are
   all other hunks.
 - Rule categories come from the mapped rule matrix row: `formatter`, `extension`, `analyzer`,
   `gap`, `mago`, or `unmapped`.

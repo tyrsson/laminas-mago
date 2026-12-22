@@ -60,10 +60,10 @@ final class HtmlRenderer
         $html[] = '<dl class="meta">';
         $html[] = '<div><dt>Repository</dt><dd>' . $this->e((string) $meta['repository']) . '</dd></div>';
         $html[] =
-            '<div><dt>Baseline</dt><dd><code>'
-            . $this->e((string) $meta['baselineRef'])
+            '<div><dt>Before Mago</dt><dd><code>'
+            . $this->e((string) $meta['beforeRef'])
             . '</code> <span class="muted">('
-            . $this->e((string) $meta['baselineCommit'])
+            . $this->e((string) $meta['beforeCommit'])
             . ')</span></dd></div>';
         $html[] = '<div><dt>Mago config</dt><dd><code>' . $this->e((string) $meta['config']) . '</code></dd></div>';
         $html[] = '<div><dt>Standard</dt><dd><code>' . $this->e((string) $meta['phpcsStandard']) . '</code></dd></div>';
@@ -73,10 +73,10 @@ final class HtmlRenderer
 
         $html[] = '<section class="cards" aria-label="Summary">';
         $html[] = $this->card(
-            'Reported by PHPCS',
-            $this->number((int) $summary['postErrors']),
-            'Baseline: '
-                . $this->number((int) $summary['baselineErrors'])
+            'Reported by PHPCS after Mago',
+            $this->number((int) $summary['afterErrors']),
+            'Before Mago: '
+                . $this->number((int) $summary['beforeErrors'])
                 . ' (net '
                 . $this->signed((int) $summary['netDeviation'])
                 . ')',
@@ -122,7 +122,7 @@ final class HtmlRenderer
         );
         $html[] = '</section>';
 
-        $html[] = $this->renderSources($report['sources'], $report['categories'], (int) $summary['postErrors']);
+        $html[] = $this->renderSources($report['sources'], $report['categories'], (int) $summary['afterErrors']);
         $html[] = $this->renderFilesTable($report['files']);
         $html[] = $this->renderSignalDiff($report['signalFiles']);
         $html[] = $this->renderNoiseFiles($report['noiseFiles']);
@@ -130,8 +130,9 @@ final class HtmlRenderer
         $html[] = '<footer class="page-footer">';
         $html[] = '<h2>How this comparison is built</h2>';
         $html[] = '<ul>';
-        $html[] = '<li>PHPCS findings come from the component standard ruleset on the baseline commit and on the post-Mago working tree.</li>';
-        $html[] = '<li>Diff churn comes from <code>git diff</code> between the baseline commit and the post-Mago working tree.</li>';
+        $html[] = '<li>Before Mago findings come from a plain PHPCS scan of the selected Git ref. No Mago baseline file or PHPCS suppression is involved.</li>';
+        $html[] = '<li>After Mago findings come from PHPCS on the working tree after the Mago run.</li>';
+        $html[] = '<li>Diff churn comes from <code>git diff</code> between the commit before Mago and the working tree after Mago.</li>';
         $html[] = '<li>Whitespace-only churn is estimated from <code>git diff --ignore-all-space --numstat</code>.</li>';
         $html[] = '<li>Signal hunks are diff hunks whose new-side lines overlap a remaining PHPCS finding. All other hunks are collapsed as noise.</li>';
         $html[] = '<li>Rule classification comes from <code>docs/v1/research/rule-matrix.md</code> in the laminas-mago repository.</li>';
@@ -149,7 +150,7 @@ final class HtmlRenderer
      * @param list<array<string, mixed>> $sources
      * @param array<string, int> $categories
      */
-    private function renderSources(array $sources, array $categories, int $postErrors): string
+    private function renderSources(array $sources, array $categories, int $afterErrors): string
     {
         $html   = [];
         $html[] = '<section>';
@@ -223,8 +224,8 @@ final class HtmlRenderer
             }
 
             $html[] =
-                '<div><dt>Baseline to post-Mago</dt><dd>'
-                . $this->number((int) $source['baselineCount'])
+                '<div><dt>Before Mago to After Mago</dt><dd>'
+                . $this->number((int) $source['beforeCount'])
                 . ' to '
                 . $this->number($count)
                 . ' ('

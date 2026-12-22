@@ -46,8 +46,8 @@ require_once __DIR__ . '/HtmlRenderer.php';
 /**
  * Builds an HTML comparison between a Mago run and the Laminas coding standard.
  *
- * The working tree of --workspace is treated as the post-Mago state. The
- * --baseline ref is checked out into a temporary worktree for the baseline
+ * The working tree of --workspace is treated as the after-Mago state. The
+ * --before-ref ref is checked out into a temporary worktree for the before-Mago
  * PHPCS run.
  */
 function main(array $argv): int
@@ -56,7 +56,7 @@ function main(array $argv): int
     $cwd     = getcwd() ?: '.';
 
     $workspace = absolutePath($options['workspace'] ?? $cwd, $cwd);
-    $baseline  = $options['baseline'] ?? 'HEAD';
+    $beforeRef = $options['before-ref'] ?? 'HEAD';
     $magoRoot  = dirname(__DIR__, 2);
     $config    = absolutePath($options['config'] ?? $magoRoot . '/mago.toml', $cwd);
     $matrix    = absolutePath($options['matrix'] ?? $magoRoot . '/docs/v1/research/rule-matrix.md', $cwd);
@@ -83,54 +83,56 @@ function main(array $argv): int
         throw new RuntimeException('Rule matrix not found: ' . $matrix);
     }
 
-    $baselineCommit = trim(runChecked(['git', '-C', $workspace, 'rev-parse', '--verify', $baseline . '^{commit}'])[1]);
-    $repository     = repositoryName($workspace);
-    $tempRoot       = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'laminas-standard-compare-' . uniqid();
-    $worktree       = $tempRoot . DIRECTORY_SEPARATOR . 'baseline';
-    $baselineReport = $tempRoot . DIRECTORY_SEPARATOR . 'baseline-phpcs.json';
-    $postReport     = $tempRoot . DIRECTORY_SEPARATOR . 'post-phpcs.json';
-    $worktreeAdded  = false;
+    $beforeCommit  = trim(runChecked(['git', '-C', $workspace, 'rev-parse', '--verify', $beforeRef . '^{commit}'])[1]);
+    $repository    = repositoryName($workspace);
+    $tempRoot      = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'laminas-standard-compare-' . uniqid();
+    $beforeTree    = $tempRoot . DIRECTORY_SEPARATOR . 'before';
+    $beforeReport  = $tempRoot . DIRECTORY_SEPARATOR . 'before-phpcs.json';
+    $afterReport   = $tempRoot . DIRECTORY_SEPARATOR . 'after-phpcs.json';
+    $worktreeAdded = false;
 
     mkdir($tempRoot, 0777, true);
 
     try {
-        runChecked(['git', '-C', $workspace, 'worktree', 'add', '--detach', $worktree, $baselineCommit]);
+        runChecked(['git', '-C', $workspace, 'worktree', 'add', '--detach', $beforeTree, $beforeCommit]);
         $worktreeAdded = true;
 
-        $existingPaths = existingPaths($worktree, $paths);
+        $existingPaths = existingPaths($beforeTree, $paths);
 
         if ($existingPaths === []) {
-            throw new RuntimeException('No PHPCS scan paths exist in the baseline worktree: ' . implode(', ', $paths));
+            throw new RuntimeException(
+                'No PHPCS scan paths exist in the before-Mago worktree: ' . implode(', ', $paths),
+            );
         }
 
-        runPhpcs($phpcs, $standard, $worktree, $existingPaths, $baselineReport);
-        runPhpcs($phpcs, $standard, $workspace, existingPaths($workspace, $paths), $postReport);
+        runPhpcs($phpcs, $standard, $beforeTree, $existingPaths, $beforeReport);
+        runPhpcs($phpcs, $standard, $workspace, existingPaths($workspace, $paths), $afterReport);
 
-        $baselineData = PhpcsReport::fromFile($baselineReport);
-        $postData     = PhpcsReport::fromFile($postReport);
+        $beforeData = PhpcsReport::fromFile($beforeReport);
+        $afterData  = PhpcsReport::fromFile($afterReport);
 
         $diff = DiffParser::parse(
-            runChecked(['git', '-C', $workspace, 'diff', '--no-color', '--unified=3', $baselineCommit])[1],
+            runChecked(['git', '-C', $workspace, 'diff', '--no-color', '--unified=3', $beforeCommit])[1],
         );
         $numstat = DiffParser::parseNumstat(
-            runChecked(['git', '-C', $workspace, 'diff', '--numstat', $baselineCommit])[1],
+            runChecked(['git', '-C', $workspace, 'diff', '--numstat', $beforeCommit])[1],
         );
         $ignoredDiff = DiffParser::parseNumstat(
-            runChecked(['git', '-C', $workspace, 'diff', '--ignore-all-space', '--numstat', $baselineCommit])[1],
+            runChecked(['git', '-C', $workspace, 'diff', '--ignore-all-space', '--numstat', $beforeCommit])[1],
         );
 
         $meta = [
-            'repository'     => $repository,
-            'baselineRef'    => $baseline,
-            'baselineCommit' => substr($baselineCommit, 0, 12),
-            'config'         => displayPath($config, $magoRoot),
-            'phpcsStandard'  => displayPath($standard, $workspace),
-            'generatedAt'    => gmdate('Y-m-d H:i:s') . ' UTC',
+            'repository'    => $repository,
+            'beforeRef'     => $beforeRef,
+            'beforeCommit'  => substr($beforeCommit, 0, 12),
+            'config'        => displayPath($config, $magoRoot),
+            'phpcsStandard' => displayPath($standard, $workspace),
+            'generatedAt'   => gmdate('Y-m-d H:i:s') . ' UTC',
         ];
 
         $report = (new ReportBuilder(RuleMatrix::fromFile($matrix)))->build(
-            $baselineData,
-            $postData,
+            $beforeData,
+            $afterData,
             $diff,
             $numstat,
             $ignoredDiff,
@@ -151,8 +153,8 @@ function main(array $argv): int
 
         $summary = $report['summary'];
 
-        echo 'Baseline PHPCS findings: ' . $summary['baselineErrors'] . PHP_EOL;
-        echo 'Post-Mago PHPCS findings: ' . $summary['postErrors'] . PHP_EOL;
+        echo 'PHPCS findings before Mago: ' . $summary['beforeErrors'] . PHP_EOL;
+        echo 'PHPCS findings after Mago: ' . $summary['afterErrors'] . PHP_EOL;
         echo
             'Files changed by Mago: '
                 . $summary['changedFiles']
@@ -174,7 +176,7 @@ function main(array $argv): int
         return 0;
     } finally {
         if ($worktreeAdded) {
-            run(['git', '-C', $workspace, 'worktree', 'remove', '--force', $worktree]);
+            run(['git', '-C', $workspace, 'worktree', 'remove', '--force', $beforeTree]);
         }
 
         run(['git', '-C', $workspace, 'worktree', 'prune']);
